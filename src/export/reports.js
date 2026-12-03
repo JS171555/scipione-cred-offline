@@ -29,7 +29,7 @@ export async function loadInstallments(p){
 export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
   day=Number(day);
   if(!Number.isInteger(day)||day<1||day>31)throw new Error('Selecione um dia válido entre 1 e 31.');
-  const clientById=new Map(clients.map(c=>[c.id,c.name])),linked=new Set(plans.map(p=>p.debtId)),seen=new Set(),entries=[];
+  const clientById=new Map(clients.map(c=>[c.id,c.name])),linked=new Set(plans.map(p=>p.debtId)),seen=new Set(),entries=[],installmentsByClient=new Map();
   for(const d of debts){
     if(linked.has(d.id)||Number(String(d.due||'').slice(8,10))!==day)continue;
     const key=`debt:${d.id}`;if(seen.has(key))continue;seen.add(key);
@@ -38,8 +38,11 @@ export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
   for(const p of plans)for(const item of p.items||[]){
     if(Number(String(item.dueDate||'').slice(8,10))!==day)continue;
     const key=`installment:${p.debtId||p.id}:${item.number}`;if(seen.has(key))continue;seen.add(key);
-    entries.push({client:clientById.get(p.clientId)||p.clientName||'—',dueDate:item.dueDate,cents:item.amountCents,isInstallment:true,key});
+    const client=clientById.get(p.clientId)||p.clientName||'—',clientKey=p.clientId||`name:${client}`;
+    const candidate={client,dueDate:item.dueDate,cents:item.amountCents,isInstallment:true,key},current=installmentsByClient.get(clientKey);
+    if(!current||candidate.dueDate<current.dueDate||(candidate.dueDate===current.dueDate&&candidate.key<current.key))installmentsByClient.set(clientKey,candidate);
   }
+  entries.push(...installmentsByClient.values());
   return entries.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.client.localeCompare(b.client,'pt-BR')||a.key.localeCompare(b.key));
 }
 export async function loadDueDay(day){

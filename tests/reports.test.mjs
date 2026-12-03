@@ -55,6 +55,18 @@ test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculad
   assert.equal(dueDayEntries(6,{debts:data.debts,plans:data.plans,clients:data.clients}).length,3);
 });
 
+test('mostra somente a parcela de vencimento mais próximo por cliente no dia selecionado',()=>{
+  const plans=[
+    {id:'p1',clientId:'c1',debtId:'d1',items:Array.from({length:24},(_,i)=>({number:i+2,amountCents:208333,dueDate:`${2027+Math.floor((i+1)/12)}-${String((i+1)%12+1).padStart(2,'0')}-03`}))},
+    {id:'p2',clientId:'c1',debtId:'d2',items:[{number:1,amountCents:208334,dueDate:'2027-01-03'}]},
+    {id:'p3',clientId:'c2',debtId:'d3',items:[{number:1,amountCents:50000,dueDate:'2027-02-03'}]}
+  ];
+  const entries=dueDayEntries(3,{plans,clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}]});
+  assert.deepEqual(entries.map(e=>[e.client,e.dueDate,e.cents,e.isInstallment]),[
+    ['Ana Souza','2027-01-03',208334,true],['João Silva','2027-02-03',50000,true]
+  ]);
+});
+
 test('formata a lista em português com valor brasileiro e marcação de parcela',()=>{
   const entries=dueDayEntries(6,{clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}],debts:[
     {id:'d1',clientId:'c1',due:'2026-12-06',principal:900000,interest:75000}

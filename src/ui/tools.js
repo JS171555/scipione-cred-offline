@@ -46,7 +46,7 @@ export function reportsView(X){
         h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
         h('div',{class:'tw'},table)):
         h('p',{},'Nenhum vencimento encontrado para este dia.'),
-      h('p',{class:'due-day-note'},'Nas dívidas normais, o valor corresponde aos juros mensais. Parcelas exibem o valor individual da parcela.')
+      h('p',{class:'due-day-note'},'Nas dívidas normais, o valor corresponde aos juros mensais. Para cada cliente com parcelas, é exibida apenas a parcela de vencimento mais próximo que corresponde ao dia escolhido.')
     ];
   };
   show(top(h,'reports','Relatórios',home),
