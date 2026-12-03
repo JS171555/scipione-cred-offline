@@ -7,8 +7,10 @@ export function reportsView(X){
   unwatch();const{h,show,home}=X;let mode='month',kind='debts';
   const err=h('p',{class:'error',role:'alert'}),paper=h('div',{class:'report port',role:'region','aria-label':'Pré-visualização do relatório'});
   const dayI=h('input',{id:'pd',type:'date',value:todayISO()}),monI=h('input',{id:'pn',type:'month',value:todayISO().slice(0,7)}),dv=fld(h,'pd','Data',dayI),mv=fld(h,'pn','Mês',monI);dv.hidden=true;
-  const pm=h('select',{id:'pm',onchange:e=>{mode=e.target.value;dv.hidden=mode!=='day';mv.hidden=mode!=='month'}});
-  const typeSelect=h('select',{id:'rt',onchange:e=>{kind=e.target.value;syncPeriodOptions();paper.replaceChildren()}},h('option',{value:'debts'},'Dívidas e movimentações'),h('option',{value:'installments'},'Parcelamentos'));
+  const dueDay=h('select',{id:'pdd'},...Array.from({length:31},(_,i)=>{const d=i+1;return h('option',{value:d,selected:d===Number(todayISO().slice(8,10))},`Dia ${String(d).padStart(2,'0')}`)}));
+  const dueDayField=fld(h,'pdd','Dia de vencimento',dueDay);dueDayField.hidden=true;
+  const pm=h('select',{id:'pm',onchange:e=>{mode=e.target.value;dv.hidden=kind==='due-day'||mode!=='day';mv.hidden=kind==='due-day'||mode!=='month'}});
+  const typeSelect=h('select',{id:'rt',onchange:e=>{kind=e.target.value;syncPeriodOptions();dv.hidden=kind==='due-day'||mode!=='day';mv.hidden=kind==='due-day'||mode!=='month';dueDayField.hidden=kind!=='due-day';pm.parentElement.hidden=kind==='due-day';paper.replaceChildren()}},h('option',{value:'debts'},'Dívidas e movimentações'),h('option',{value:'installments'},'Parcelamentos'),h('option',{value:'due-day'},'Lista por dia de vencimento'));
   const syncPeriodOptions=()=>{pm.replaceChildren(h('option',{value:'month'},kind==='installments'?'Início do parcelamento no mês':'Movimentações do mês'),h('option',{value:'day'},kind==='installments'?'Início do parcelamento no dia':'Movimentações do dia'));pm.value=mode};
   syncPeriodOptions();
   const po=h('select',{id:'po'},h('option',{value:'port'},'Retrato (A4)'),h('option',{value:'land'},'Paisagem (A4)'));
@@ -28,14 +30,15 @@ export function reportsView(X){
       h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
         h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))))))):h('p',{},'Nenhum parcelamento iniciado neste período.'),
     h('p',{},'Período considerado: início do parcelamento.')];
+  const dueDayReport=d=>[h('pre',{class:'due-day-report'},R.dueDayText(d))];
   show(top(h,'reports','Relatórios',home),
     h('section',{class:'card'},h('h2',{},'Período e formato'),
-      h('div',{class:'form-grid'},fld(h,'rt','Tipo de relatório',typeSelect),fld(h,'pm','Período',pm),dv,mv,fld(h,'po','Orientação da impressão',po,true)),
+      h('div',{class:'form-grid'},fld(h,'rt','Tipo de relatório',typeSelect),fld(h,'pm','Período',pm),dv,mv,dueDayField,fld(h,'po','Orientação da impressão',po,true)),
       h('div',{class:'actions actions--grid'},
-        h('button',{class:'primary span-2',onclick:run(async()=>{const p=period(),d=kind==='debts'?await R.load(p):await R.loadInstallments(p);paper.className='report '+po.value;paper.replaceChildren(...(kind==='debts'?report(p,d):installmentReport(p,d)))})},'Visualizar relatório'),
-        h('button',{onclick:run(async()=>{const p=period(),d=kind==='debts'?await R.load(p):await R.loadInstallments(p);
-          if(kind==='debts'?!d.debts.length&&!d.moves.length:!d.plans.length)throw new Error('Nenhum registro neste período.');
-          const bytes=kind==='debts'?await R.xlsxBytes(d):await R.installmentsXlsxBytes(d),name=kind==='debts'?`scipione-cred-${p.value}.xlsx`:`scipione-cred-parcelamentos-${p.value}.xlsx`;
+        h('button',{class:'primary span-2',onclick:run(async()=>{const d=kind==='due-day'?await R.loadDueDay(dueDay.value):null,p=kind==='due-day'?null:period(),data=kind==='debts'?await R.load(p):kind==='installments'?await R.loadInstallments(p):d;paper.className='report '+po.value;paper.replaceChildren(...(kind==='debts'?report(p,data):kind==='installments'?installmentReport(p,data):dueDayReport(data)))})},'Visualizar relatório'),
+        h('button',{onclick:run(async()=>{const d=kind==='due-day'?await R.loadDueDay(dueDay.value):null,p=kind==='due-day'?null:period(),data=kind==='debts'?await R.load(p):kind==='installments'?await R.loadInstallments(p):d;
+          if(kind==='debts'?!data.debts.length&&!data.moves.length:kind==='installments'?!data.plans.length:!data.entries.length)throw new Error('Nenhum registro neste período.');
+          const bytes=kind==='debts'?await R.xlsxBytes(data):kind==='installments'?await R.installmentsXlsxBytes(data):await R.dueDayXlsx(data),name=kind==='debts'?`scipione-cred-${p.value}.xlsx`:kind==='installments'?`scipione-cred-parcelamentos-${p.value}.xlsx`:`scipione-cred-lista-dia-${String(data.day).padStart(2,'0')}.xlsx`;
           save(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)})},'Exportar Excel'),
         h('button',{onclick:run(async()=>{if(!paper.childElementCount)throw new Error('Visualize o relatório antes de imprimir.');paper.className='report '+po.value;print()})},'Imprimir')),
       err),paper);

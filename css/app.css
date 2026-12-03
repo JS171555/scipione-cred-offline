@@ -19,9 +19,16 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-/* Rolagem sem barras visíveis; o conteúdo continua rolável por toque, roda e teclado. */
+/* Mobile mantém rolagem discreta; desktop exibe indicadores sem alterar o fluxo responsivo. */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}
+@media(min-width:720px){
+  *{scrollbar-width:thin;scrollbar-color:var(--gold-deep) transparent}
+  *::-webkit-scrollbar{width:8px;height:8px;display:block}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:var(--gold-deep);border-radius:8px}
+  *::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ivory);font-family:var(--font-sans);font-size:16px;line-height:1.6;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
@@ -59,6 +66,7 @@ button,input,select,textarea{font-family:inherit}
 .report-plan+.report-plan{padding-top:.9rem;border-top:1px solid #d8cfbe}
 .report-plan h2{margin:0 0 .45rem;font-family:var(--font-sans);font-size:1rem;line-height:1.35;letter-spacing:0;color:#34302a}
 .report-plan>p{font-size:.85rem}
+.due-day-report{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 .96rem/1.9 var(--font-sans);color:#171717}
 
 @media print{
   html,body{background:#fff}

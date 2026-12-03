@@ -8,4 +8,4 @@ export const parseRate=s=>{const t=String(s).trim().replace('%','').replace(',',
 // juros do mês = principal × taxa / 100, arredondado ao centavo (meio para cima), sem ponto flutuante
 export const interest=(p,b)=>Number((BigInt(p)*BigInt(b)+5000n)/10000n);
 // mode: 'add' | 'sub' (pontos percentuais) | 'set' (nova taxa)
-export const planRate=(ds,mode,v)=>ds.map(d=>{const nr=mode==='add'?d.rate+v:mode==='sub'?d.rate-v:v,ok=nr>0&&nr<=MAXR;return{d,nr,ok,ni:ok?interest(d.principal,nr):null}});
+export const planRate=(ds,mode,v)=>ds.map(d=>{const nr=mode==='add'?d.rate+v:mode==='sub'?d.rate-v:v,ok=nr>=0&&nr<=MAXR;return{d,nr,ok,ni:ok?interest(d.principal,nr):null}});

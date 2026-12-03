@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{test}from'node:test';
-import{installmentsInPeriod}from'../src/export/reports.js';
+import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx}from'../src/export/reports.js';
 
 import{installmentsXlsxBytes}from'../src/export/reports.js';
 
@@ -35,4 +35,39 @@ test('filtra parcelamentos pelo início no mês ou no dia sem alterar os registr
   assert.deepEqual(installmentsInPeriod(plans,{mode:'month',value:'2026-11'}).map(p=>p.id),['a','b']);
   assert.deepEqual(installmentsInPeriod(plans,{mode:'day',value:'2026-11-22'}).map(p=>p.id),['a']);
   assert.deepEqual(plans,original);
+});
+
+test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculada nem parcela',()=>{
+  const data={clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}],debts:[
+    {id:'d1',clientId:'c1',due:'2026-12-06',principal:75000},
+    {id:'d2',clientId:'c2',due:'2027-01-06',principal:10000},
+    {id:'d3',clientId:'c1',due:'2026-12-06',principal:250000}
+  ],plans:[{id:'p1',clientId:'c1',debtId:'d3',items:[
+    {number:1,amountCents:250000,dueDate:'2026-12-06'},
+    {number:1,amountCents:250000,dueDate:'2026-12-06'}
+  ]}]};
+  const entries=dueDayEntries(6,data);
+  assert.deepEqual(entries.map(e=>[e.client,e.cents,e.isInstallment]),[
+    ['Ana Souza',75000,false],['Ana Souza',250000,true],['João Silva',10000,false]
+  ]);
+  assert.equal(dueDayEntries(6,{debts:data.debts,plans:data.plans,clients:data.clients}).length,3);
+});
+
+test('formata a lista em português com valor brasileiro e marcação de parcela',()=>{
+  assert.equal(dueDayText({day:6,entries:[
+    {client:'Ana Souza',dueDate:'2026-12-06',cents:75000,isInstallment:false},
+    {client:'João Silva',dueDate:'2027-01-06',cents:250000,isInstallment:true}
+  ]}),'              LISTA DIA 06\n\n1º Ana Souza - dia 6   |   R$750,00\n2º João Silva - dia 6   |   R$2.500,00 (Parcela)');
+  assert.throws(()=>dueDayEntries(32),/dia válido/);
+});
+
+test('exporta a lista diária para Excel com valores monetários corretos',async()=>{
+  const previous=globalThis.fflate;
+  globalThis.fflate={strToU8:value=>value,zipSync:files=>files};
+  try{
+    const files=await dueDayXlsx({day:6,entries:[{client:'Ana Souza',dueDate:'2026-12-06',cents:75000,isInstallment:false}]});
+    assert.match(files['xl/workbook.xml'],/sheet name="Dia 06"/);
+    assert.match(files['xl/worksheets/sheet1.xml'],/Ana Souza/);
+    assert.match(files['xl/worksheets/sheet1.xml'],/>750<\/v>/);
+  }finally{if(previous===undefined)delete globalThis.fflate;else globalThis.fflate=previous}
 });

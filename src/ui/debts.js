@@ -35,7 +35,7 @@ export function form(U,c,d,back){
       h('div',{class:'field field--full'},h('label',{for:'notes'},'Observações'),h('textarea',{id:'notes',rows:3},d?.notes||''))),
     err,
     h('div',{class:'form-actions'},btn,h('button',{type:'button',onclick:back},'Cancelar')));
-  const upd=()=>{const p=M.cents(f.elements.principal.value),r=M.parseRate(f.elements.rate.value);f.elements.interest.value=p&&r?M.brl(M.interest(p,r)):'—'};
+  const upd=()=>{const p=M.cents(f.elements.principal.value),r=M.parseRate(f.elements.rate.value);f.elements.interest.value=p&&r!==null?M.brl(M.interest(p,r)):'—'};
   f.elements.principal.addEventListener('input',e=>{e.target.value=e.target.value?M.num(M.cents(e.target.value)):'';upd()});f.elements.rate.addEventListener('input',upd);
   U.render(U.top('edit-debt',d?'Editar dívida':'Nova dívida',back),f);upd();
 }
@@ -50,15 +50,15 @@ export function bulk(U,back){
     h('label',{class:'check'},h('input',{type:'checkbox',checked:sel.size===rows.length,onchange:e=>{sel=new Set(e.target.checked?rows.map(x=>x.id):[]);clear();paint()}}),'Selecionar todos'),
     h('ul',{class:'list'},rows.map(d=>h('li',{},h('label',{class:'check'},h('input',{type:'checkbox',checked:sel.has(d.id),onchange:e=>{e.target.checked?sel.add(d.id):sel.delete(d.id);clear()}}),
       h('span',{},h('strong',{},d.clientName),` · ${d.description} — ${M.brl(d.principal)}, juros ${M.brl(d.interest)} por mês`)))))):h('p',{class:'empty'},icon('search',26),'Nenhuma dívida com essa taxa.'));
-  const find=async()=>{clear();const r=M.parseRate(rate.value);if(!(r>0)){err.textContent='Informe a taxa atual, por exemplo 12.';return}rows=await S.findByRate(r);sel=new Set();paint()};
+  const find=async()=>{clear();const r=M.parseRate(rate.value);if(r===null||r>M.MAXR){err.textContent='Informe a taxa atual, por exemplo 12.';return}rows=await S.findByRate(r);sel=new Set();paint()};
   const preview=()=>{clear();const chosen=rows.filter(d=>sel.has(d.id)),v=M.parseRate(val.value);
     if(!chosen.length){err.textContent='Selecione ao menos uma dívida.';return}
-    if(!(v>0)){err.textContent='Informe o valor da alteração, por exemplo 1 ou 13,5.';return}
+    if(v===null||v>M.MAXR||((act.value!=='set')&&v===0)){err.textContent='Informe o valor da alteração, por exemplo 1 ou 13,5.';return}
     plan=M.planRate(chosen,act.value,v);const bad=plan.some(p=>!p.ok);
     const go=h('button',{class:'primary',disabled:bad,onclick:async()=>{go.disabled=true;try{await S.applyBulk(plan);const n=plan.length;await find();ok.textContent=`${n} dívida(s) atualizada(s).`}catch(x){err.textContent=x.message;go.disabled=false}}},'Confirmar alteração');
     prev.replaceChildren(h('h3',{class:'subhead'},'Prévia da alteração'),h('ul',{class:'list'},plan.map(p=>h('li',{class:'doc'},h('div',{class:'doc-main'},
       h('div',{class:'doc-title'},`${p.d.clientName} · ${p.d.description}`),
-      h('div',{class:'doc-line'},p.ok?`${M.rate(p.d.rate)} → ${M.rate(p.nr)} · juros ${M.brl(p.d.interest)} → ${M.brl(p.ni)}`:h('span',{class:'error'},'taxa inválida (0,01% a 1000%)')))))),
+      h('div',{class:'doc-line'},p.ok?`${M.rate(p.d.rate)} → ${M.rate(p.nr)} · juros ${M.brl(p.d.interest)} → ${M.brl(p.ni)}`:h('span',{class:'error'},'taxa inválida (0% a 1000%)')))))),
       h('p',{class:'muted'},'Somente as dívidas selecionadas serão alteradas.'),h('div',{class:'actions'},go))};
   U.render(U.top('bulk','Juros em lote',back),
     h('section',{class:'card'},h('h2',{},'Dívidas com a taxa atual'),

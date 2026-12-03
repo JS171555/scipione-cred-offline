@@ -142,6 +142,7 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 - Busca por nome, e-mail ou RG ignorando acentos e caixa, e por dígitos em CPF, CNPJ, RG, telefone ou celular quando o texto é numérico.
 - Ordenação A–Z/Z–A ou por data; filtro alfabético por uma inicial individual, combinável com a busca.
 - Filtro pela taxa mensal selecionada: exibe clientes com dívidas naquela taxa, detalha os valores correspondentes e soma o principal filtrado.
+- Filtros combináveis por dívidas normais ou parceladas e por data de vencimento da dívida ou parcela.
 - Lista paginada com 20 clientes por página.
 - Ajuste de taxa de juros em lote com pré-visualização antes de gravar.
 - Perfil do cliente reunindo dados, dívidas, documentos e histórico paginado (5 eventos por página).
@@ -150,12 +151,13 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 ### Dívidas e juros
 
 - Descrição, valor emprestado, taxa mensal, data de registro, vencimento e observações.
+- Taxa mensal de 0% permitida; nesse caso, os juros calculados são R$ 0,00.
 - Juros sempre derivados do par *valor × taxa*: não existe campo de juros avulso, então nada diverge do cadastro.
 - Situação por dívida: **vencida**, **prestes a vencer** (dentro da janela configurável) ou **em dia**.
 - Filtros por taxa mensal, cliente e situação; ordenação por data mais recente ou mais antiga.
 - Lista paginada com 10 dívidas por página; quantidade, principal emprestado e juros mensais refletem os filtros ativos.
 - Ajuste em lote aplicado em uma única transação, recusado se os dados mudaram desde a busca.
-- Validações do domínio: valor maior que zero e até `R$ 100.000.000.000,00`, taxa entre 0,01% e 1000%, vencimento não anterior ao registro.
+- Validações do domínio: valor maior que zero e até `R$ 100.000.000.000,00`, taxa entre 0% e 1000%, vencimento não anterior ao registro.
 
 ### Parcelamentos
 
@@ -170,6 +172,7 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 - Últimos clientes cadastrados e atividades recentes, ambos lidos do banco cifrado.
 - Relatório de dívidas mensal ou diário: dívidas registradas no período e movimentações do histórico, em A4 retrato/paisagem, com pré-visualização e impressão pelo navegador.
 - Relatório de parcelamentos mensal ou diário, filtrado pela data de início do plano, com parcelas, valores, vencimentos e situação.
+- Lista consolidada por dia de vencimento, com dívidas normais e parcelas na mesma relação, impressão A4 e exportação Excel.
 - Exportação `.xlsx` de dívidas com as abas **Dívidas** e **Movimentações**; para parcelamentos, abas **Parcelamentos** e **Parcelas**, incluindo situação de pagamento. Os arquivos são gerados por um escritor próprio de XML + ZIP, sem biblioteca de planilha.
 
 ### Backup e restauração

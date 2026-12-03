@@ -7,7 +7,7 @@ export const listDebts=async cid=>(await list('debts')).filter(d=>!cid||d.client
 export function validate(d,{allowZero=false}={}){const e={};
   if(!d.description)e.description='Informe a descrição.';
   if(!(d.principal>=(allowZero?0:1)&&d.principal<=1e13))e.principal='Informe um valor maior que zero.';
-  if(!(d.rate>0&&d.rate<=M.MAXR))e.rate='Informe uma taxa entre 0,01% e 1000%.';
+  if(!(Number.isSafeInteger(d.rate)&&d.rate>=0&&d.rate<=M.MAXR))e.rate='Informe uma taxa entre 0% e 1000%.';
   if(!iso(d.date))e.date='Data inválida.';
   if(!iso(d.due))e.due='Informe o vencimento.';else if(!e.date&&d.due<d.date)e.due='O vencimento não pode ser anterior ao registro.';
   return e}

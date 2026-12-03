@@ -4,6 +4,7 @@ import{list}from'../services/records.js';
 import{listPlans}from'../services/installments.js';
 import{fflate}from'./lib.js';
 import{buildXlsx}from'./xlsx.js';
+import*as M from'../domain/money.js';
 
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const dBR=s=>s?s.split('-').reverse().join('/'):'—';
@@ -22,6 +23,38 @@ export async function load(p){
 export const installmentsInPeriod=(plans,p)=>plans.filter(plan=>inPeriod(plan.startDate,p));
 export async function loadInstallments(p){
   return{plans:installmentsInPeriod(await listPlans(),p)};
+}
+
+// Consolidates ordinary debt maturities and individual instalments for a calendar day.
+export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
+  day=Number(day);
+  if(!Number.isInteger(day)||day<1||day>31)throw new Error('Selecione um dia válido entre 1 e 31.');
+  const clientById=new Map(clients.map(c=>[c.id,c.name])),linked=new Set(plans.map(p=>p.debtId)),seen=new Set(),entries=[];
+  for(const d of debts){
+    if(linked.has(d.id)||Number(String(d.due||'').slice(8,10))!==day)continue;
+    const key=`debt:${d.id}`;if(seen.has(key))continue;seen.add(key);
+    entries.push({client:clientById.get(d.clientId)||'—',dueDate:d.due,cents:d.principal,isInstallment:false,key});
+  }
+  for(const p of plans)for(const item of p.items||[]){
+    if(Number(String(item.dueDate||'').slice(8,10))!==day)continue;
+    const key=`installment:${p.id}:${item.number}`;if(seen.has(key))continue;seen.add(key);
+    entries.push({client:clientById.get(p.clientId)||p.clientName||'—',dueDate:item.dueDate,cents:item.amountCents,isInstallment:true,key});
+  }
+  return entries.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.client.localeCompare(b.client,'pt-BR')||a.key.localeCompare(b.key));
+}
+export async function loadDueDay(day){
+  const[debts,plans,clients]=await Promise.all([listDebts(),listPlans(),listClients()]);
+  return{day:Number(day),entries:dueDayEntries(day,{debts,plans,clients})};
+}
+export function dueDayText({day,entries}){
+  const lines=[`              LISTA DIA ${String(day).padStart(2,'0')}`,''];
+  entries.forEach((e,i)=>lines.push(`${i+1}º ${e.client} - dia ${Number(e.dueDate.slice(8,10))}   |   R$${M.num(e.cents)}${e.isInstallment?' (Parcela)':''}`));
+  return lines.join('\n');
+}
+export async function dueDayXlsx(d){
+  const H=t=>({v:t,s:1});
+  const rows=[['Nº','Nome do cliente','Vencimento','Valor','Tipo'].map(H),...d.entries.map((e,i)=>[i+1,e.client,dBR(e.dueDate),{v:e.cents/100,s:2},e.isInstallment?'Parcela':'Dívida normal'])];
+  return buildXlsx(await fflate(),[{name:`Dia ${String(d.day).padStart(2,'0')}`,rows,widths:[8,34,16,18,20]}]);
 }
 
 export async function xlsxBytes(d){
