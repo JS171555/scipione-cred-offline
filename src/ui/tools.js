@@ -30,7 +30,25 @@ export function reportsView(X){
       h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
         h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))))))):h('p',{},'Nenhum parcelamento iniciado neste período.'),
     h('p',{},'Período considerado: início do parcelamento.')];
-  const dueDayReport=d=>[h('pre',{class:'due-day-report'},R.dueDayText(d))];
+  const dueDayReport=d=>{
+    const table=h('table',{class:'due-day-table'},
+      h('colgroup',{},...['due-number','due-client','due-date','due-kind','due-value'].map(c=>h('col',{class:c}))),
+      h('thead',{},h('tr',{},h('th',{},'Nº'),h('th',{},'Nome do cliente'),h('th',{},'Vencimento'),h('th',{},'Tipo'),h('th',{class:'due-value'},'Valor'))),
+      h('tbody',{},d.entries.map((e,i)=>h('tr',{},
+        h('td',{},`${i+1}º`),h('td',{},e.client),h('td',{},dBR(e.dueDate)),
+        h('td',{},e.isInstallment?'(Parcela)':'Dívida normal'),h('td',{class:'due-value'},M.brl(e.cents))))));
+    return[
+      h('h1',{},'SCIPIONE CRED'),
+      h('p',{},h('strong',{},'Lista por vencimento'),` — Dia ${String(d.day).padStart(2,'0')}`),
+      h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
+      d.entries.length?h('div',{},
+        h('p',{class:'due-day-count'},`${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'}`),
+        h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
+        h('div',{class:'tw'},table)):
+        h('p',{},'Nenhum vencimento encontrado para este dia.'),
+      h('p',{class:'due-day-note'},'Nas dívidas normais, o valor corresponde aos juros mensais. Parcelas exibem o valor individual da parcela.')
+    ];
+  };
   show(top(h,'reports','Relatórios',home),
     h('section',{class:'card'},h('h2',{},'Período e formato'),
       h('div',{class:'form-grid'},fld(h,'rt','Tipo de relatório',typeSelect),fld(h,'pm','Período',pm),dv,mv,dueDayField,fld(h,'po','Orientação da impressão',po,true)),

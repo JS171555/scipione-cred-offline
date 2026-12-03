@@ -37,7 +37,7 @@ export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
   }
   for(const p of plans)for(const item of p.items||[]){
     if(Number(String(item.dueDate||'').slice(8,10))!==day)continue;
-    const key=`installment:${p.id}:${item.number}`;if(seen.has(key))continue;seen.add(key);
+    const key=`installment:${p.debtId||p.id}:${item.number}`;if(seen.has(key))continue;seen.add(key);
     entries.push({client:clientById.get(p.clientId)||p.clientName||'—',dueDate:item.dueDate,cents:item.amountCents,isInstallment:true,key});
   }
   return entries.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.client.localeCompare(b.client,'pt-BR')||a.key.localeCompare(b.key));

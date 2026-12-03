@@ -45,6 +45,8 @@ test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculad
   ],plans:[{id:'p1',clientId:'c1',debtId:'d3',items:[
     {number:1,amountCents:250000,dueDate:'2026-12-06'},
     {number:1,amountCents:250000,dueDate:'2026-12-06'}
+  ]},{id:'p2',clientId:'c1',debtId:'d3',items:[
+    {number:1,amountCents:250000,dueDate:'2026-12-06'}
   ]}]};
   const entries=dueDayEntries(6,data);
   assert.deepEqual(entries.map(e=>[e.client,e.cents,e.isInstallment]),[
