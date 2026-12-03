@@ -33,7 +33,7 @@ export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
   for(const d of debts){
     if(linked.has(d.id)||Number(String(d.due||'').slice(8,10))!==day)continue;
     const key=`debt:${d.id}`;if(seen.has(key))continue;seen.add(key);
-    entries.push({client:clientById.get(d.clientId)||'—',dueDate:d.due,cents:d.principal,isInstallment:false,key});
+    entries.push({client:clientById.get(d.clientId)||'—',dueDate:d.due,cents:d.interest,isInstallment:false,key});
   }
   for(const p of plans)for(const item of p.items||[]){
     if(Number(String(item.dueDate||'').slice(8,10))!==day)continue;

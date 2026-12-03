@@ -39,9 +39,9 @@ test('filtra parcelamentos pelo início no mês ou no dia sem alterar os registr
 
 test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculada nem parcela',()=>{
   const data={clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}],debts:[
-    {id:'d1',clientId:'c1',due:'2026-12-06',principal:75000},
-    {id:'d2',clientId:'c2',due:'2027-01-06',principal:10000},
-    {id:'d3',clientId:'c1',due:'2026-12-06',principal:250000}
+    {id:'d1',clientId:'c1',due:'2026-12-06',principal:900000,interest:75000},
+    {id:'d2',clientId:'c2',due:'2027-01-06',principal:150000,interest:10000},
+    {id:'d3',clientId:'c1',due:'2026-12-06',principal:300000,interest:20000}
   ],plans:[{id:'p1',clientId:'c1',debtId:'d3',items:[
     {number:1,amountCents:250000,dueDate:'2026-12-06'},
     {number:1,amountCents:250000,dueDate:'2026-12-06'}
@@ -54,10 +54,10 @@ test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculad
 });
 
 test('formata a lista em português com valor brasileiro e marcação de parcela',()=>{
-  assert.equal(dueDayText({day:6,entries:[
-    {client:'Ana Souza',dueDate:'2026-12-06',cents:75000,isInstallment:false},
-    {client:'João Silva',dueDate:'2027-01-06',cents:250000,isInstallment:true}
-  ]}),'              LISTA DIA 06\n\n1º Ana Souza - dia 6   |   R$750,00\n2º João Silva - dia 6   |   R$2.500,00 (Parcela)');
+  const entries=dueDayEntries(6,{clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}],debts:[
+    {id:'d1',clientId:'c1',due:'2026-12-06',principal:900000,interest:75000}
+  ],plans:[{id:'p1',clientId:'c2',items:[{number:1,amountCents:250000,dueDate:'2027-01-06'}]}]});
+  assert.equal(dueDayText({day:6,entries}),'              LISTA DIA 06\n\n1º Ana Souza - dia 6   |   R$750,00\n2º João Silva - dia 6   |   R$2.500,00 (Parcela)');
   assert.throws(()=>dueDayEntries(32),/dia válido/);
 });
 
@@ -65,7 +65,8 @@ test('exporta a lista diária para Excel com valores monetários corretos',async
   const previous=globalThis.fflate;
   globalThis.fflate={strToU8:value=>value,zipSync:files=>files};
   try{
-    const files=await dueDayXlsx({day:6,entries:[{client:'Ana Souza',dueDate:'2026-12-06',cents:75000,isInstallment:false}]});
+    const entries=dueDayEntries(6,{debts:[{id:'d1',clientId:'c1',due:'2026-12-06',principal:900000,interest:75000}],clients:[{id:'c1',name:'Ana Souza'}]});
+    const files=await dueDayXlsx({day:6,entries});
     assert.match(files['xl/workbook.xml'],/sheet name="Dia 06"/);
     assert.match(files['xl/worksheets/sheet1.xml'],/Ana Souza/);
     assert.match(files['xl/worksheets/sheet1.xml'],/>750<\/v>/);
