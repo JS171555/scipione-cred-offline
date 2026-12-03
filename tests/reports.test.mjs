@@ -86,3 +86,21 @@ test('exporta a lista diária para Excel com valores monetários corretos',async
     assert.match(files['xl/worksheets/sheet1.xml'],/>750<\/v>/);
   }finally{if(previous===undefined)delete globalThis.fflate;else globalThis.fflate=previous}
 });
+
+test('mantém todas as entradas de um relatório volumoso na consolidação e na exportação Excel',async()=>{
+  const previous=globalThis.fflate;
+  globalThis.fflate={strToU8:value=>value,zipSync:files=>files};
+  const total=5000,clients=Array.from({length:total},(_,i)=>({id:`c${i}`,name:`Cliente demonstrativo ${String(i+1).padStart(4,'0')}`}));
+  const debts=clients.map((client,i)=>({id:`d${i}`,clientId:client.id,due:'2026-12-06',principal:10000,interest:(i+1)*100}));
+  try{
+    const entries=dueDayEntries(6,{clients,debts});
+    assert.equal(entries.length,total);
+    assert.equal(entries.at(-1).client,'Cliente demonstrativo 5000');
+    assert.equal(entries.at(-1).cents,total*100);
+    const files=await dueDayXlsx({day:6,entries});
+    const xml=files['xl/worksheets/sheet1.xml'];
+    assert.match(xml,/Cliente demonstrativo 5000/);
+    assert.match(xml,/<row r="5001">/);
+    assert.equal((xml.match(/<row r=/g)||[]).length,total+1);
+  }finally{if(previous===undefined)delete globalThis.fflate;else globalThis.fflate=previous}
+});
