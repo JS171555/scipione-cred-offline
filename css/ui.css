@@ -176,6 +176,10 @@ input::file-selector-button:hover{background:#302c27}
 .media-field>.photo-cropper:active{cursor:grabbing}
 .media-field>.photo-cropper img{pointer-events:none;-webkit-user-drag:none}
 .media-field>.photo-help{grid-area:hint;margin:0;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.media-field .photo-zoom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;margin-top:10px;min-width:0}
+.media-field .photo-zoom label{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+.media-field .photo-zoom input{width:100%;min-width:0;min-height:44px;margin:0;accent-color:var(--gold)}
+.media-field .photo-zoom-value{min-width:3.5em;text-align:right;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--ivory)}
 .media-field>.avatar svg.i{width:20%;height:20%}
 .media-field .media-body{grid-area:pick;min-width:0;display:grid}
 .media-field .file-pick{width:100%;min-height:var(--photo-size);padding:clamp(12px,1.4vw,20px) clamp(12px,1.6vw,16px);

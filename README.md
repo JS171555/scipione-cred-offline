@@ -138,7 +138,7 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 ### Clientes
 
 - Pessoa física ou jurídica, com máscara e validação de dígito verificador de CPF/CNPJ.
-- Dados pessoais, contatos, endereço completo (CEP, rua, número, complemento, bairro, cidade, UF), foto e documentos anexos. Na prévia, arraste a foto para reenquadrar; use as setas do teclado, Shift para passos maiores e Home para centralizar. O enquadramento fica salvo com o cliente.
+- Dados pessoais, contatos, endereço completo (CEP, rua, número, complemento, bairro, cidade, UF), foto e documentos anexos. Na prévia, arraste a foto para reenquadrar; se necessário, o zoom cria margem segura no eixo sem sobra, e o controle de aproximação permite ajustes manuais. Use as setas do teclado, Shift para passos maiores e Home para centralizar. O enquadramento fica salvo com o cliente.
 - Busca por nome, e-mail ou RG ignorando acentos e caixa, e por dígitos em CPF, CNPJ, RG, telefone ou celular quando o texto é numérico.
 - Ordenação A–Z/Z–A ou por data; filtro alfabético por uma inicial individual, combinável com a busca.
 - Filtro pela taxa mensal selecionada: exibe clientes com dívidas naquela taxa, detalha os valores correspondentes e soma o principal filtrado.

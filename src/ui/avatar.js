@@ -2,7 +2,7 @@
 import*as S from '../services/clients.js';
 import*as A from '../security/auth.js';
 import{initials}from'./kit.js';
-import{normalizePhotoPosition}from'../domain/photo-position.js';
+import{normalizePhotoPosition,photoPositionStyles}from'../domain/photo-position.js';
 const urls=new Map(),pending=new Map();
 let epoch=0;
 export function clearClientPhotos(){
@@ -24,7 +24,8 @@ export function clientAvatar(h,c){
     if(!u)return;
     if(my!==epoch){URL.revokeObjectURL(u);return}
     urls.set(id,u);
-    el.replaceChildren(h('img',{src:u,alt:'',decoding:'async',style:`object-position:${pos.x}% ${pos.y}%`}));
+    const img=h('img',{src:u,alt:'',decoding:'async'}),apply=()=>{const r=el.getBoundingClientRect(),s=photoPositionStyles(pos,{width:r.width,height:r.height,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight});img.style.objectPosition=s.objectPosition;img.style.transform=s.transform};
+    img.addEventListener('load',apply,{once:true});el.replaceChildren(img);apply();
   });
   return el;
 }
