@@ -167,11 +167,15 @@ input::file-selector-button:hover{background:#302c27}
   --photo-size:clamp(124px,34vw,152px);--photo-ratio:1.2;--photo-gap:clamp(12px,3.2vw,18px);
   --photo-pick-w:calc(var(--photo-size)*var(--photo-ratio));
   display:grid;grid-template-columns:var(--photo-size) minmax(0,var(--photo-pick-w));
-  grid-template-areas:"preview pick" "actions actions";
+  grid-template-areas:"preview pick" "hint hint" "actions actions";
   column-gap:var(--photo-gap);row-gap:clamp(10px,2.6vw,14px);
   align-items:start;justify-content:start;max-width:100%}
 .media-field>.avatar{grid-area:preview;width:var(--photo-size);height:var(--photo-size);border-radius:50%;
   font-size:clamp(1.05rem,4vw,1.35rem)}
+.media-field>.photo-cropper{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.media-field>.photo-cropper:active{cursor:grabbing}
+.media-field>.photo-cropper img{pointer-events:none;-webkit-user-drag:none}
+.media-field>.photo-help{grid-area:hint;margin:0;font-size:.8rem;line-height:1.45;color:var(--muted)}
 .media-field>.avatar svg.i{width:20%;height:20%}
 .media-field .media-body{grid-area:pick;min-width:0;display:grid}
 .media-field .file-pick{width:100%;min-height:var(--photo-size);padding:clamp(12px,1.4vw,20px) clamp(12px,1.6vw,16px);

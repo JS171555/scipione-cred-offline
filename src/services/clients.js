@@ -1,5 +1,6 @@
 import*as db from '../db/idb.js';import*as V from '../domain/validators.js';import{toStored}from '../files/process.js';
-import{uid,list,one,enc,blobOp,blobBytes,hist}from './records.js';
+import{uid,list,one,enc,blobOp,blobBytes,hist}from'./records.js';
+import{normalizePhotoPosition}from'../domain/photo-position.js';
 export{blobBytes};
 export const CATS=['Identificação','Comprovante de endereço','Comprovante de transferência','Outro'];
 const LABEL={type:'Tipo',name:'Nome',doc:'CPF/CNPJ',birth:'Data de nascimento',gender:'Gênero',rg:'RG',phone:'Telefone',mobile:'Celular',email:'E-mail',cep:'CEP',street:'Rua',number:'Número',complement:'Complemento',district:'Bairro',city:'Cidade',state:'Estado',address:'Endereço'};
@@ -16,11 +17,14 @@ export function validate(d,old,all){
 export async function saveClient(d,old,photo){
   const errs=validate(d,old,await listClients());
   if(Object.keys(errs).length)throw Object.assign(new Error('Corrija os campos destacados.'),{errs});
-  const id=old?.id||uid(),ops=[],now=Date.now();let photoId=old?.photoId||null,photoType=old?.photoType||null,ph='';
+  const id=old?.id||uid(),ops=[],now=Date.now();let photoId=old?.photoId||null,photoType=old?.photoType||null,photoPosition=normalizePhotoPosition(old?.photoPosition),ph='';
   if(photo?.file){const f=await toStored(photo.file,{force:true,maxSide:512}),bid=uid();ops.push(await blobOp(bid,f.bytes));
     if(photoId)ops.push(['delete','blobs',photoId]);ph=photoId?'Fotografia alterada':'Fotografia incluída';photoId=bid;photoType=f.type}
-  else if(photo?.remove&&photoId){ops.push(['delete','blobs',photoId]);photoId=photoType=null;ph='Fotografia removida'}
-  ops.push(await enc('clients',{...d,id,photoId,photoType,createdAt:old?.createdAt||now,updatedAt:now}));
+  if(photo?.position){const next=normalizePhotoPosition(photo.position);
+    if(!photo.file&&!photo.remove&&photoId&&(next.x!==photoPosition.x||next.y!==photoPosition.y))ph='Fotografia reposicionada';photoPosition=next}
+  else if(photo?.file)photoPosition={x:50,y:50};
+  if(photo?.remove){if(photoId){ops.push(['delete','blobs',photoId]);ph='Fotografia removida'}photoId=photoType=photoPosition=null}
+  ops.push(await enc('clients',{...d,id,photoId,photoType,photoPosition,createdAt:old?.createdAt||now,updatedAt:now}));
   if(!old)ops.push(await hist(id,'Cadastro de cliente'));
   else{const ch=Object.keys(LABEL).filter(k=>(old[k]||'')!==(d[k]||''));if(ch.length)ops.push(await hist(id,'Alteração de dados',ch.map(k=>LABEL[k]).join(', ')))}
   if(ph)ops.push(await hist(id,ph));
