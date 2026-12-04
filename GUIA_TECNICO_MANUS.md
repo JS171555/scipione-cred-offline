@@ -4,6 +4,18 @@
 >
 > **Objetivo:** orientar a Manus em melhorias futuras, preservando as regras financeiras, os dados locais, a criptografia, os backups, o funcionamento offline e as funcionalidades já existentes.
 
+## Navegação rápida
+
+- [Regras para mudanças](#1-regras-para-qualquer-mudança)
+- [Arquitetura e fluxo de dados](#2-arquitetura-atual)
+- [IndexedDB, cifra e integridade](#3-indexeddb-cifra-e-integridade)
+- [Regras financeiras e parcelamentos](#4-regras-financeiras-e-parcelamentos-atuais)
+- [Padrões por camada, Clientes e relatórios](#5-padrões-de-implementação-por-camada)
+- [Offline, integrações e segurança](#6-offline-integrações-e-segurança)
+- [Testes e validação](#7-testes-e-validação)
+- [Decisões que precisam do proprietário](#8-decisões-que-exigem-definição-do-proprietário)
+- [Checklist de entrega](#9-checklist-de-entrega-para-futuras-tarefas)
+
 ---
 
 ## 1. Regras para qualquer mudança
@@ -45,6 +57,14 @@ A senha do cofre protege uma chave de dados com PBKDF2-SHA256; os registros são
 | PWA e atualização | `src/pwa.js`, `sw.js`, `manifest.json` | Instalação, persistência e cache offline. |
 | Estilos e arquivos | `css/app.css`, `css/ui.css`, `src/files/process.js` | Tokens visuais, componentes, responsividade e tratamento de anexos. |
 | Testes | `tests/*.test.mjs` | Suíte nativa do Node; sem dependências de teste externas. |
+
+### 2.1 Fluxo de dados e roteiro de mudança
+
+O fluxo típico é `src/ui/` (eventos e renderização) → `src/domain/` (regras puras) e/ou `src/services/` (leitura/gravação e orquestração) → `src/services/records.js` → `src/db/idb.js`. Nem toda operação passa por cada camada, mas a interface não deve duplicar regra de domínio nem acessar o esquema do banco para contornar serviços existentes. Os módulos de exportação consultam serviços e transformam dados; não devem gravar no banco.
+
+Para uma melhoria, comece pela tela e pelo comportamento atual para encontrar o ponto de entrada; escreva a regra em domínio quando puder ser testada sem DOM; conecte-a à UI mantendo o estado e a atualização reativa existentes; e acrescente testes ao lado da área afetada. Só altere esquema, criptografia ou formato de backup quando a necessidade exigir. Ao terminar, rode os testes, inspecione o diff, valide os fluxos visuais pertinentes e verifique o cache antes de publicar.
+
+O projeto não usa framework nem pipeline de bundling. `npm start` serve os arquivos diretamente; prefira os módulos ES já existentes e a fábrica `h()` de `src/main.js` em vez de introduzir dependências ou escrever markup de forma incompatível com o padrão atual.
 
 ---
 
@@ -186,6 +206,14 @@ Para cada mudança:
 4. Teste migração a partir de banco com dados existentes e compatibilidade de backups quando tocar em esquema/dados.
 5. Rode a suíte completa. Em mudanças de UI, faça verificação manual em desktop e mobile; em mudanças offline, valide com o Service Worker atualizado e sem rede.
 6. Execute `git diff --check`; confirme que o diff contém apenas arquivos do escopo e nenhum dado real, segredo ou artefato local temporário.
+
+### Verificação manual por fluxo
+
+- **Clientes/dívidas:** buscar e filtrar registros, abrir perfil, editar/cancelar e confirmar atualização após alterações.
+- **Parcelamentos:** criar com datas e centavos válidos, marcar e desmarcar uma parcela; conferir que saldo, relatórios e filtros refletem o estado atualizado sem duplicar a dívida vinculada.
+- **Relatórios:** pré-visualizar cada tipo em retrato/paisagem; se houver mais planos que o limite da tela, navegar entre páginas; imprimir e conferir que todos os planos aparecem, inclusive os que não estão na página visível; exportar Excel e conferir abas e totais.
+- **PWA/offline:** atualizar com rede e nova versão do `sw.js`, confirmar ativação do worker e abrir novamente sem rede; validar que os arquivos necessários foram incluídos em `FILES`.
+- **Mobile/acessibilidade:** verificar alvos de toque, controles de próxima/anterior, rolagem horizontal de tabelas, foco de teclado, rótulos e mensagens de estado/erro.
 
 ---
 
