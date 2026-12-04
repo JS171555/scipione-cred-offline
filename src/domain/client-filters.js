@@ -5,14 +5,14 @@ export const sumDebtPrincipal=debts=>debts.reduce((total,d)=>total+d.principal,0
 
 // Retorna valores vencendo no dia do mês escolhido. Parcelas baixadas e saldos zerados
 // não representam valores em aberto e, portanto, nunca entram no filtro.
-export function dueDayEntries(clientId,{debts=[],plans=[]},day,kind='all'){
+export function dueDayEntries(clientId,{debts=[],plans=[]},day,kind='all',exactDate=''){
   const selected=Number(day);
   if(!Number.isInteger(selected)||selected<1||selected>31)return[];
   const linked=new Set(plans.map(p=>p.debtId));
-  const normal=kind==='installments'?[]:debts.filter(d=>d.clientId===clientId&&!linked.has(d.id)&&d.principal>0&&Number(d.due?.slice(8,10))===selected)
+  const normal=kind==='installments'?[]:debts.filter(d=>d.clientId===clientId&&!linked.has(d.id)&&d.principal>0&&Number(d.due?.slice(8,10))===selected&&(!exactDate||d.due===exactDate))
     .map(d=>({type:'normal',description:d.description||'Dívida',dueDate:d.due,amountCents:d.principal}));
   const installments=kind==='normal'?[]:plans.filter(p=>p.clientId===clientId).flatMap(p=>(p.items||[])
-    .filter(item=>!item.paidAt&&item.amountCents>0&&Number(item.dueDate?.slice(8,10))===selected)
+    .filter(item=>!item.paidAt&&item.amountCents>0&&Number(item.dueDate?.slice(8,10))===selected&&(!exactDate||item.dueDate===exactDate))
     .map(item=>({type:'installment',description:`Parcela ${item.number}`,dueDate:item.dueDate,amountCents:item.amountCents})))
     .sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
   return [...normal,...installments.slice(0,1)];

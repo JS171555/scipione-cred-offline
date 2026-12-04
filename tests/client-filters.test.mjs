@@ -53,5 +53,6 @@ test('filtra o dia do mês em qualquer período e soma somente valores ainda em 
   assert.equal(sumDueDayEntries(both),4700);
   assert.deepEqual(dueDayEntries('a',data,6,'normal').map(x=>x.amountCents),[3500]);
   assert.deepEqual(dueDayEntries('a',data,6,'installments').map(x=>x.amountCents),[1200]);
+  assert.deepEqual(dueDayEntries('a',data,6,'installments','2027-02-06').map(x=>x.amountCents),[1800]);
   assert.deepEqual(dueDayEntries('a',data,32,'all'),[]);
 });
