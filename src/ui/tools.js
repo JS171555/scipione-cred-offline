@@ -33,12 +33,10 @@ export function reportsView(X){
         h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))
       ))
     ));
-    const totalFooter=h('div',{class:'tw'},h('table',{class:'installment-total-table'},
-      h('tfoot',{},h('tr',{},
-        h('td',{},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
-        h('td',{class:'n'},M.brl(counts.outstandingCents))
-      ))
-    ));
+    const totalFooter=h('div',{class:'report-total'},
+      h('span',{},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
+      h('strong',{},M.brl(counts.outstandingCents))
+    );
     return[
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),
