@@ -34,11 +34,11 @@ export function reportsView(X){
         h('td',{},item.paidAt?'Paga':'Em aberto')
       ))
     ));
-    const table=h('table',{class:'report-table installment-table'},
+    const table=h('table',{class:'report-table report-installment-table'},
       h('colgroup',{},...['installment-number','installment-value','installment-date','installment-status'].map(c=>h('col',{class:c}))),
       h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
       ...planGroups,
-      h('tfoot',{},h('tr',{},h('td',{colspan:3},'Valor total em aberto'),h('td',{class:'n'},M.brl(counts.outstandingCents))))
+      h('tfoot',{},h('tr',{},h('td',{},'Valor total em aberto'),h('td',{class:'n'},M.brl(counts.outstandingCents)),h('td',{}),h('td',{})))
     );
     return[
       h('h1',{},'SCIPIONE CRED'),
@@ -49,14 +49,14 @@ export function reportsView(X){
   const dueDayReport=d=>{
     const rows=d.entries.map((e,i)=>h('tr',{},
       h('td',{},`${i+1}º`),h('td',{},e.client),h('td',{},dBR(e.dueDate)),
-      h('td',{},e.isInstallment?'(Parcela)':'Dívida normal'),h('td',{class:'due-value'},M.brl(e.cents))));
+      h('td',{},e.isInstallment?'(Parcela)':'Dívida normal'),h('td',{class:'n due-value'},M.brl(e.cents))));
     const table=h('table',{class:'report-table due-day-table'},
       h('colgroup',{},...['due-number','due-client','due-date','due-kind','due-value'].map(c=>h('col',{class:c}))),
-      h('thead',{},h('tr',{},h('th',{},'Nº'),h('th',{},'Nome do cliente'),h('th',{},'Vencimento'),h('th',{},'Tipo'),h('th',{class:'due-value'},'Valor'))),
+      h('thead',{},h('tr',{},h('th',{},'Nº'),h('th',{},'Nome do cliente'),h('th',{},'Vencimento'),h('th',{},'Tipo'),h('th',{class:'n due-value'},'Valor'))),
       h('tbody',{},...rows),
       h('tfoot',{},h('tr',{},
         h('td',{colspan:4},`Total (${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'})`),
-        h('td',{class:'due-value'},M.brl(R.dueDayTotalCents(d.entries)))
+        h('td',{class:'n due-value'},M.brl(R.dueDayTotalCents(d.entries)))
       ))
     );
     return[
@@ -65,8 +65,7 @@ export function reportsView(X){
       d.entries.length?h('div',{},
         h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
         h('div',{class:'tw'},table)):
-        h('p',{},'Nenhum vencimento encontrado para este dia.'),
-      d.entries.length?h('p',{class:'due-day-note'},'Dívidas normais: juros do mês. Parcelamentos: parcela em aberto.') : null
+        h('p',{},'Nenhum vencimento encontrado para este dia.')
     ];
   };
   show(top(h,'reports','Relatórios',home),
