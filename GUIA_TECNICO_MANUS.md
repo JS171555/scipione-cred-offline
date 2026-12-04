@@ -1,6 +1,6 @@
 # Guia técnico para futuras melhorias — SCIPIONE CRED
 
-> **Revisão técnica:** 23/11/2026. Este documento descreve a implementação encontrada no repositório nesta data. Antes de qualquer alteração, confirme os arquivos e o estado atual do Git: o código é a fonte de verdade; este guia e outros documentos podem ficar desatualizados.
+> **Revisão técnica:** 04/12/2026. Este documento descreve a implementação encontrada no repositório nesta data. Antes de qualquer alteração, confirme os arquivos e o estado atual do Git: o código é a fonte de verdade; este guia e outros documentos podem ficar desatualizados.
 >
 > **Objetivo:** orientar a Manus em melhorias futuras, preservando as regras financeiras, os dados locais, a criptografia, os backups, o funcionamento offline e as funcionalidades já existentes.
 
@@ -36,11 +36,11 @@ A senha do cofre protege uma chave de dados com PBKDF2-SHA256; os registros são
 | Acesso comum a registros | `src/services/records.js` | `list`, `one`, `enc`, `hist`, blobs e metadados cifrados. |
 | Regras monetárias | `src/domain/money.js` | Centavos inteiros, taxas e juros mensais com `BigInt`. |
 | Regras de parcelamento | `src/domain/installments.js` | Datas, divisão das parcelas e cálculo do principal após baixa/estorno. |
-| Clientes e filtros | `src/services/clients.js`, `src/ui/clientlist.js`, `src/domain/client-filters.js` | Cadastro, documentos, busca, filtros alfabéticos e taxa selecionada. |
+| Clientes e filtros | `src/services/clients.js`, `src/ui/clientlist.js`, `src/domain/client-filters.js` | Cadastro, busca, filtros alfabéticos/taxa/tipo, data exata e dia do mês de vencimento. |
 | Dívidas | `src/services/debts.js`, `src/ui/debts.js`, `src/ui/debtspage.js` | Cadastro, alteração, filtros e taxa; o principal vinculado a plano tem restrições. |
 | Parcelamentos | `src/services/installments.js`, `src/ui/installments.js` | Criação, prévia, marcação/desmarcação de baixa e exclusão do plano. |
 | Painel e dados derivados | `src/services/dashboard.js`, `src/ui/dashboard.js` | Indicadores derivados dos clientes e dívidas. |
-| Relatórios e exportação | `src/export/reports.js`, `src/export/xlsx.js`, `src/ui/tools.js` | Relatório A4 de dívidas/parcelas e arquivos Excel. |
+| Relatórios e exportação | `src/export/reports.js`, `src/export/xlsx.js`, `src/ui/tools.js`, `css/app.css` | Relatórios de dívidas/movimentações, parcelamentos e vencimentos; prévia A4, impressão e Excel. |
 | Backup/restauração | `src/export/backup-format.js`, `src/export/backup.js`, `src/ui/tools.js` | ZIP, verificação de integridade, senha opcional e Google Drive opcional. |
 | PWA e atualização | `src/pwa.js`, `sw.js`, `manifest.json` | Instalação, persistência e cache offline. |
 | Estilos e arquivos | `css/app.css`, `css/ui.css`, `src/files/process.js` | Tokens visuais, componentes, responsividade e tratamento de anexos. |
@@ -117,6 +117,8 @@ Coloque regras puras e sem acesso ao DOM em `src/domain/`; regras que carregam/g
 
 Para novas regras de lista, mantenha filtros combináveis e centralize helpers reutilizáveis em `src/domain/` quando fizer sentido. O filtro de taxa de clientes usa igualdade exata da taxa; a inicial alfabética ignora caixa e acentos. O totalizador considera as dívidas da taxa escolhida para os clientes que também satisfazem os filtros ativos — não soma todas as dívidas desses clientes.
 
+Na lista de clientes, `src/ui/clientlist.js` é responsável por estado/controles, renderização e atualização em resposta a `input` e aos dados observados; mantenha as regras puras em `src/domain/client-filters.js`. O filtro por dia (`dueDayEntries`) aceita dias 1–31 sem mês/ano e pode ser combinado com a data exata. Tipos válidos: `all`, `normal` e `installments`. Dívidas normais vinculadas a um parcelamento não devem aparecer também como dívida normal; a regra ignora principal zerado. Para parcelamentos, conte somente itens não pagos e positivos e, por cliente, use apenas o item de data mais próxima entre os que correspondem ao dia selecionado. O total deve usar os valores dos itens efetivamente exibidos, em centavos; não some o principal total da dívida parcelada. A busca por data exata existente usa `matchesDebtDue`; preserve sua semântica ao manter o filtro antigo e cubra combinações dos filtros com testes em `tests/client-filters.test.mjs`.
+
 ### 5.2 Interface, rotas e atualização de telas
 
 - Use os componentes/funções de tela já adotados e a fábrica DOM recebida pelo contexto (`h`, `show`/`U.render`, `U.top` conforme a tela existente). Evite adicionar um framework ou duplicar componentes sem necessidade.
@@ -127,12 +129,13 @@ Para novas regras de lista, mantenha filtros combináveis e centralize helpers r
 
 ### 5.3 Relatórios e Excel
 
-`src/export/reports.js` contém consultas e transformação dos dados; `reportsView()` está em `src/ui/tools.js`. Os relatórios existentes têm semânticas de período distintas:
+`src/export/reports.js` contém consultas e transformação dos dados; `reportsView()` e os renderizadores de prévia estão em `src/ui/tools.js`; estilos de impressão e visualização ficam em `css/app.css`. Os relatórios existentes têm semânticas distintas:
 
-- Dívidas: filtra pela data de registro (`debt.date`); histórico/movimentações, pela data do evento.
-- Parcelamentos: filtra pela data de início do plano (`startDate`), não pelo vencimento da parcela.
+- Dívidas e movimentações: dívidas filtradas pela data de registro (`debt.date`); movimentações, pela data do evento. Dívidas cujo cliente tem plano são excluídas deste relatório para não misturar a dívida parcelada com o relatório de parcelas.
+- Parcelamentos: filtra pela data de início do plano (`startDate`), não pelo vencimento da parcela. A prévia agrupa cada plano com título e metadados fora da tabela de parcelas. A paginação visual mostra 3 planos por página até 600 px, 6 até 1024 px e 10 em telas maiores; a unidade paginada é o plano, não cada parcela. O rodapé com total em aberto fica no `<tfoot>` da tabela do último plano. Na impressão CSS, todos os planos são revelados, ainda que estejam ocultos na página atual; a exportação Excel continua abrangendo todos os planos retornados, sem paginação visual.
+- Lista por dia de vencimento: consolida dívidas normais e, por cliente, a parcela em aberto de vencimento mais próximo que coincide com o dia. Não confunda esta consulta por dia do mês com o filtro de período por início do plano ou com o filtro de data exata na tela Clientes.
 
-A pré-visualização A4 e a impressão são compartilhadas com o fluxo atual. Exportações são construídas em `src/export/xlsx.js` sem biblioteca de planilha. Se incluir campos, mantenha os totais e unidades coerentes e teste o conteúdo das abas; não altere o relatório de dívidas ao adicionar outro tipo.
+A pré-visualização A4 e a impressão são compartilhadas com o fluxo atual. Ao mexer em tabelas/rodapés, mantenha o total no `<tfoot>` da tabela relacionada, preserve as regras de quebra/impressão e verifique mobile, desktop e impressão. Paginação de tela não deve truncar impressão ou Excel. Exportações são construídas em `src/export/xlsx.js` sem biblioteca de planilha; valide os valores/unidades e teste o conteúdo das abas. Não altere o relatório de dívidas ao adicionar outro tipo.
 
 ### 5.4 Backup e restauração
 
@@ -146,7 +149,7 @@ Ao adicionar dados persistidos, inclua-os em criação, contagem, validação, b
 
 ## 6. Offline, integrações e segurança
 
-- `sw.js` usa a lista explícita `FILES` e atualmente define a chave `V='sc-v0'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar recursos servidos pelo cache, atualize a chave de cache de modo que clientes instalados obtenham a versão nova; respeite uma instrução explícita do proprietário sobre a versão desejada.
+- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v18'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v19`, `sc-v20` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
 - Teste a primeira instalação com rede e a reabertura offline após ativação do Service Worker. Não use cache longo que impeça a atualização do `sw.js`/HTML.
 - Integrações externas são opcionais. ViaCEP, APICPF e Google Drive devem falhar com comportamento compreensível e não bloquear fluxos locais. Segredos de servidor como `APICPF_API_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
 - Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline.
@@ -164,6 +167,16 @@ npm start
 ```
 
 `npm test` executa `node --test tests/*.test.mjs`. Não fixe no guia o número de testes; ele cresce com a implementação. `npm start` serve a aplicação localmente na porta 8080; Web Crypto e Service Worker exigem `localhost` ou HTTPS.
+
+Arquivos de teste úteis para mudanças recentes e relacionadas:
+
+- `tests/client-filters.test.mjs`: inicial, taxa, tipo de dívida, dia do mês, data exata e totais da lista Clientes.
+- `tests/installments.test.mjs`: divisão, datas mensais e efeitos de baixa/estorno sobre principal.
+- `tests/reports.test.mjs`: consultas, datas de período, consolidação por dia, totais e conteúdo exportado em Excel.
+- `tests/stage4.test.mjs`: regressões adicionais de relatórios e interfaces existentes.
+- `tests/backup.test.mjs`: formato, compatibilidade e restauração de parcelamentos.
+
+Testes unitários validam regra de domínio/exportação, mas não substituem a checagem manual da prévia, botões de paginação, larguras responsivas e impressão.
 
 Para cada mudança:
 
