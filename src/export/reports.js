@@ -24,7 +24,12 @@ export async function load(p){
 
 export const planIsFullyPaid=plan=>Array.isArray(plan?.items)&&plan.items.length>0&&plan.items.every(item=>!!item?.paidAt);
 export const installmentsInPeriod=(plans,p)=>plans.filter(plan=>!planIsFullyPaid(plan)&&inPeriod(plan.startDate,p));
-export const installmentReportCounts=plans=>({plans:plans.length,items:plans.reduce((n,plan)=>n+(plan.items||[]).length,0)});
+export const installmentReportCounts=plans=>({
+  plans:plans.length,
+  items:plans.reduce((n,plan)=>n+(plan.items||[]).length,0),
+  outstandingCents:plans.reduce((total,plan)=>total+(plan.items||[]).reduce((sum,item)=>sum+(item.paidAt?0:item.amountCents),0),0)
+});
+export const dueDayTotalCents=entries=>entries.reduce((total,entry)=>total+entry.cents,0);
 export async function loadInstallments(p){
   return{plans:installmentsInPeriod(await listPlans(),p)};
 }

@@ -24,7 +24,7 @@ export function reportsView(X){
       h('tfoot',{},h('tr',{},h('td',{},`Total (${d.debts.length})`),h('td',{class:'n'},M.brl(d.interest)),h('td',{class:'n'},M.brl(d.principal)),h('td',{colspan:3})))))):h('p',{},'Nenhuma dívida registrada neste período.'),
     h('p',{},'Data: vencimento de cada dívida.')];
   const installmentReport=(p,d)=>{const counts=R.installmentReportCounts(d.plans);return[h('h1',{},'SCIPIONE CRED'),h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-    h('p',{class:'due-day-count'},`Total registrado: ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
+    h('p',{class:'due-day-count'},`Total registrado: ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'} · Total atual em R$: ${M.brl(counts.outstandingCents)}`),
     d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),...d.plans.map(plan=>h('section',{class:'report-plan'},
       h('h2',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),
       h('p',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Total: ${M.brl(plan.totalCents)} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`),
@@ -42,7 +42,7 @@ export function reportsView(X){
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Lista por vencimento'),` — Dia ${String(d.day).padStart(2,'0')}`),
       h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-      h('p',{class:'due-day-count'},`Total registrado: ${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'}`),
+      h('p',{class:'due-day-count'},`Total registrado: ${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'} · Total em R$: ${M.brl(R.dueDayTotalCents(d.entries))}`),
       d.entries.length?h('div',{},
         h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
         h('div',{class:'tw'},table)):

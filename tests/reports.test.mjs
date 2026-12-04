@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{test}from'node:test';
-import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx,excludeInstallmentClients,installmentReportCounts}from'../src/export/reports.js';
+import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx,excludeInstallmentClients,installmentReportCounts,dueDayTotalCents}from'../src/export/reports.js';
 
 import{installmentsXlsxBytes}from'../src/export/reports.js';
 
@@ -66,10 +66,15 @@ test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculad
 
 test('conta os parcelamentos e as parcelas exibidos no relatório',()=>{
   assert.deepEqual(installmentReportCounts([
-    {items:[{number:1},{number:2}]},
-    {items:[{number:1}]}
-  ]),{plans:2,items:3});
-  assert.deepEqual(installmentReportCounts([]),{plans:0,items:0});
+    {items:[{number:1,amountCents:12000,paidAt:123},{number:2,amountCents:8000,paidAt:null}]},
+    {items:[{number:1,amountCents:3000,paidAt:null}]}
+  ]),{plans:2,items:3,outstandingCents:11000});
+  assert.deepEqual(installmentReportCounts([]),{plans:0,items:0,outstandingCents:0});
+});
+
+test('soma em centavos os valores efetivamente exibidos na lista diária',()=>{
+  assert.equal(dueDayTotalCents([{cents:75000},{cents:250000},{cents:10000}]),335000);
+  assert.equal(dueDayTotalCents([]),0);
 });
 
 test('mostra somente a parcela de vencimento mais próximo por cliente no dia selecionado',()=>{
