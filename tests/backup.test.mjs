@@ -9,6 +9,9 @@ const mk=()=>({clients:[{id:'c1',name:'Ana',doc:'529.982.247-25',photoId:'p1',ph
 let z=await buildBackup(mk(),null),r=await readBackup(z);
 assert.equal(r.manifest.counts.clients,2);assert.deepEqual(r.data.debts[0].principal,500000);assert.deepEqual([...r.data.files.get('p1')],[...bytes]);assert.deepEqual(r.data.clients[0].photoPosition,{x:22.5,y:68,zoom:1.75});
 assert.deepEqual(r.data.installment_plans,[]);
+// Taxa zero é válida no cadastro e deve continuar válida no ciclo de backup/restauração.
+const zeroRate=mk();zeroRate.debts[0].rate=0;
+const zeroRateRead=await readBackup(await buildBackup(zeroRate,null));assert.equal(zeroRateRead.data.debts[0].rate,0);
 // Parcelamento persiste junto com a dívida e seus abatimentos.
 const withPlan=mk();withPlan.debts[0].principal=400000;withPlan.installment_plans=[{id:'plan1',clientId:'c1',debtId:'d1',count:2,totalCents:500000,startDate:'2026-11-06',firstDueDate:'2026-12-06',items:[{number:1,amountCents:100000,dueDate:'2026-12-06',paidAt:123},{number:2,amountCents:400000,dueDate:'2027-01-06',paidAt:null}]}];
 const planBackup=await readBackup(await buildBackup(withPlan,null));assert.equal(planBackup.data.installment_plans[0].items[0].paidAt,123);

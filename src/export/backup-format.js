@@ -3,6 +3,7 @@
 // A senha do cofre e as chaves NÃO fazem parte do backup. Migrações de versões antigas entram em MIGRATE[v](data) -> v+1.
 import{fflate as F}from './lib.js';import{rnd,sealBytes,openBytes,deriveAesKey}from'../security/crypto.js';
 import{validDate}from'../domain/installments.js';
+import{MAXR}from'../domain/money.js';
 export const FORMAT=1,ITER=600000,LISTS=['clients','debts','documents','history','installment_plans'];
 const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join(''),unhex=s=>Uint8Array.from(String(s).match(/../g)||[],h=>parseInt(h,16));
 const sha=async b=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b)));
@@ -22,7 +23,7 @@ export function validate(d){
   const i=[];for(const k of LISTS)if(!Array.isArray(d[k]))i.push(`Lista ${k} inválida.`);if(i.length)return i;
   const ids=new Set(d.clients.map(c=>c.id)),debts=new Map(d.debts.map(x=>[x.id,x])),planDebts=new Set();
   for(const c of d.clients){if(!c.id||!c.name)i.push('Cliente sem id ou nome.');if(c.photoId&&!d.files.has(c.photoId))i.push(`Foto ausente de ${c.name}.`)}
-  for(const x of d.debts){if(!ids.has(x.clientId))i.push(`Dívida sem cliente (${x.id}).`);if(!(x.principal>=0)||!(x.rate>0))i.push(`Dívida inválida (${x.id}).`)}
+  for(const x of d.debts){if(!ids.has(x.clientId))i.push(`Dívida sem cliente (${x.id}).`);if(!(x.principal>=0)||!Number.isSafeInteger(x.rate)||x.rate<0||x.rate>MAXR)i.push(`Dívida inválida (${x.id}).`)}
   for(const x of d.documents){if(!ids.has(x.clientId))i.push(`Documento sem cliente (${x.id}).`);if(!d.files.has(x.blobId))i.push(`Arquivo ausente: ${x.name}.`)}
   for(const x of d.history)if(!ids.has(x.clientId))i.push(`Histórico sem cliente (${x.id}).`);
   let versionedPlans=d.installment_plans||[];
