@@ -147,7 +147,7 @@ Na lista de clientes, `src/ui/clientlist.js` é responsável por estado/controle
 - Preserve navegação por teclado, rótulos associados, mensagens `role="alert"`/`role="status"`, foco visível, alvos de toque e `prefers-reduced-motion`.
 - Reutilize variáveis e componentes de `css/app.css` e `css/ui.css`. Teste em larguras mobile, tablet e desktop; não resolva layout mobile ampliando a página inteira ou escondendo conteúdo funcional.
 
-Na tela **Parcelamentos registrados**, `src/ui/installments.js` pagina os planos usando `pager()` de `src/ui/kit.js`: 3 por página até 600 px, 6 até 1024 px e 10 em telas maiores. A cada baixa, estorno ou exclusão, confira que a página atual continua válida e que a lista e sua contagem são atualizadas.
+Na tela **Parcelamentos registrados**, `src/ui/installments.js` busca planos pelos dados cadastrais do cliente reutilizando `match()` de `src/services/search.js` (nome, e-mail, RG, CPF/CNPJ, telefone e celular) e pagina os resultados com `pager()` de `src/ui/kit.js`: 3 por página até 600 px, 6 até 1024 px e 10 em telas maiores. Ao editar a busca, a paginação volta à primeira página; a cada baixa, estorno ou exclusão, confira que a página atual continua válida e que a lista/contagem refletem os resultados.
 
 ### 5.3 Relatórios e Excel
 
@@ -173,7 +173,7 @@ A validação no backup deve aceitar exatamente os valores válidos no serviço 
 
 ## 6. Offline, integrações e segurança
 
-- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v20'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/installments.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v21`, `sc-v22` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
+- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v21'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/installments.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v22`, `sc-v23` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
 - Teste a primeira instalação com rede e a reabertura offline após ativação do Service Worker. Não use cache longo que impeça a atualização do `sw.js`/HTML.
 - Integrações externas são opcionais. ViaCEP, APICPF e Google Drive devem falhar com comportamento compreensível e não bloquear fluxos locais. Segredos de servidor como `APICPF_API_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
 - Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline.

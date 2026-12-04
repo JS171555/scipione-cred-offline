@@ -15,10 +15,12 @@ const dBR=s=>String(s||'').split('-').reverse().join('/');
 
 export async function installmentsView({h,show,home}){
   unwatch();
-  const state={clientId:'',debtId:'',clientQuery:'',count:'6',startDate:today(),firstDueDate:addMonths(today(),1),autoDue:true,plansPage:1};
+  const state={clientId:'',debtId:'',clientQuery:'',count:'6',startDate:today(),firstDueDate:addMonths(today(),1),autoDue:true,plansPage:1,plansQuery:''};
   const err=h('p',{class:'error',role:'alert'}),balance=h('p',{class:'summary'}),debtSelect=h('select',{id:'installment-debt'}),preview=h('div'),plansOut=h('div');
   const clientResults=h('div',{id:'installment-client-results',class:'client-search-results',role:'listbox','aria-label':'Resultados da busca de clientes',hidden:true});
   const selectedClient=h('div',{class:'selected-client-row',hidden:true});
+  const plansSearch=h('input',{id:'installment-plans-search',type:'search',autocomplete:'off',placeholder:'Nome, CPF/CNPJ, RG, telefone ou e-mail','aria-label':'Buscar parcelamentos pelos dados do cliente',oninput:e=>{state.plansQuery=e.target.value;state.plansPage=1;paintPlans()}});
+  const plansSearchBar=h('div',{class:'search'},h('label',{class:'sr',for:'installment-plans-search'},'Buscar parcelamentos pelo nome, CPF/CNPJ, RG, telefone ou e-mail'),icon('search',18),plansSearch);
   const clientInput=h('input',{id:'installment-client-search',type:'search',autocomplete:'off',placeholder:'Buscar por nome, CPF/CNPJ, telefone ou e-mail','aria-label':'Buscar clientes para o parcelamento','aria-controls':'installment-client-results','aria-autocomplete':'list',onfocus:()=>{if(state.clientId)clientInput.select()},oninput:e=>{
     const hadClient=!!state.clientId;
     state.clientQuery=e.target.value;
@@ -90,9 +92,11 @@ export async function installmentsView({h,show,home}){
   };
   const paintPlans=()=>{
     if(!plans.length){plansOut.replaceChildren(h('p',{class:'empty'},icon('wallet',26),'Nenhum parcelamento cadastrado.'));return}
+    const filtered=plans.filter(p=>match(clients.find(c=>c.id===p.clientId)||{name:p.clientName},state.plansQuery));
+    if(!filtered.length){plansOut.replaceChildren(h('p',{class:'empty'},icon('search',26),'Nenhum parcelamento encontrado para essa busca.'));return}
     const pageSize=(globalThis.innerWidth||1024)<=600?3:(globalThis.innerWidth||1024)<=1024?6:10;
-    const pages=Math.max(1,Math.ceil(plans.length/pageSize));state.plansPage=Math.min(Math.max(1,state.plansPage),pages);
-    const start=(state.plansPage-1)*pageSize,visible=plans.slice(start,start+pageSize);
+    const pages=Math.max(1,Math.ceil(filtered.length/pageSize));state.plansPage=Math.min(Math.max(1,state.plansPage),pages);
+    const start=(state.plansPage-1)*pageSize,visible=filtered.slice(start,start+pageSize);
     const cards=visible.map(p=>{
       const debt=p.debt,rows=(p.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),
         h('td',{},h('input',{type:'checkbox',checked:!!item.paidAt,'aria-label':`${item.paidAt?'Desmarcar':'Marcar'} parcela ${item.number} ${item.paidAt?'como não paga':'como paga'}`,onchange:async e=>{
@@ -113,7 +117,7 @@ export async function installmentsView({h,show,home}){
           h('div',{class:'installment-plan-actions'},h('span',{class:'badge'},`${p.count} ${p.count===1?'parcela':'parcelas'}`),remove)),
         h('div',{class:'installment-table-wrap'},h('table',{class:'installment-table'},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{},'Valor'),h('th',{},'Vencimento'),h('th',{},'Marcar'))),h('tbody',{},rows))));
     });
-    const navigation=pager(h,{page:state.plansPage,pages,total:plans.length,from:start+1,to:start+visible.length,singular:'parcelamento',plural:'parcelamentos',label:'Paginação de parcelamentos registrados',onPage:n=>{state.plansPage=n;paintPlans()}});
+    const navigation=pager(h,{page:state.plansPage,pages,total:filtered.length,from:start+1,to:start+visible.length,singular:'parcelamento',plural:'parcelamentos',label:'Paginação de parcelamentos registrados',onPage:n=>{state.plansPage=n;paintPlans()}});
     plansOut.replaceChildren(...cards,navigation);
   };
   const load=async()=>{
@@ -124,6 +128,6 @@ export async function installmentsView({h,show,home}){
     paintForm();paintPlans();
   };
   const top=h('header',{class:'top','data-page':'installments'},h('div',{class:'head'},h('button',{type:'button',class:'iconbtn back','aria-label':'Voltar ao início',onclick:home},icon('back',20)),h('h1',{},'Parcelamentos')));
-  show(top,planForm,h('section',{class:'installment-section'},h('h2',{},'Parcelamentos registrados'),plansOut));
+  show(top,planForm,h('section',{class:'installment-section'},h('h2',{},'Parcelamentos registrados'),plansSearchBar,plansOut));
   watch(load);await load();
 }

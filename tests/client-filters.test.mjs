@@ -56,3 +56,12 @@ test('filtra o dia do mês em qualquer período e soma somente valores ainda em 
   assert.deepEqual(dueDayEntries('a',data,6,'installments','2027-02-06').map(x=>x.amountCents),[1800]);
   assert.deepEqual(dueDayEntries('a',data,32,'all'),[]);
 });
+
+test('busca de clientes cobre nome, e-mail, RG, CPF/CNPJ e telefones',()=>{
+  const c={name:'Álvaro Lima',email:'alvaro@example.com',rg:'RG-AB123',doc:'529.982.247-25',phone:'(11) 3333-4444',mobile:'(11) 99999-8888'};
+  assert.equal(match(c,'alvaro'),true);
+  assert.equal(match(c,'example.com'),true);
+  assert.equal(match(c,'ab123'),true);
+  assert.equal(match(c,'982247'),true);
+  assert.equal(match(c,'999998888'),true);
+});
