@@ -16,43 +16,41 @@ export function reportsView(X){
   const po=h('select',{id:'po'},h('option',{value:'port'},'Retrato (A4)'),h('option',{value:'land'},'Paisagem (A4)'));
   const period=()=>{const value=mode==='day'?dayI.value:monI.value;if(!value)throw new Error('Selecione o período.');return{mode,value}};
   const run=fn=>async()=>{err.textContent='';try{await fn()}catch(x){err.textContent=x.message}};
-  const report=(p,d)=>[h('h1',{},'SCIPIONE CRED'),h('p',{},h('strong',{},'Relatório de dívidas'),` — ${R.label(p)}`),h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-    d.debts.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),h('div',{class:'tw'},h('table',{},
+  const report=(p,d)=>[h('h1',{},'SCIPIONE CRED'),h('p',{},h('strong',{},'Relatório de dívidas'),` — ${R.label(p)}`),
+    d.debts.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),h('div',{class:'tw'},h('table',{class:'report-table debt-report-table'},
       h('colgroup',{},...['client','interest','principal','rate','date','notes'].map(c=>h('col',{class:'c-'+c}))),
       h('thead',{},h('tr',{},...[['Nome do cliente',''],['Juros valor no mês','n'],['Valor emprestado','n'],['%','n'],['Data',''],['Observações','']].map(([t,c])=>h('th',{class:c},t)))),
       h('tbody',{},d.debts.map(x=>h('tr',{},h('td',{},x.client),h('td',{class:'n'},M.brl(x.interest)),h('td',{class:'n'},M.brl(x.principal)),h('td',{class:'n'},M.rate(x.rate)),h('td',{},dBR(x.due)),h('td',{},x.notes||x.description)))),
       h('tfoot',{},h('tr',{},h('td',{},`Total (${d.debts.length})`),h('td',{class:'n'},M.brl(d.interest)),h('td',{class:'n'},M.brl(d.principal)),h('td',{colspan:3})))))):h('p',{},'Nenhuma dívida registrada neste período.'),
-    h('p',{},'Data: vencimento de cada dívida.')];
+  ];
   const installmentReport=(p,d)=>{
     const counts=R.installmentReportCounts(d.plans);
-    const sections=d.plans.map(plan=>h('section',{class:'report-plan'},
-      h('h2',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),
-      h('p',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`),
-      h('div',{class:'tw'},h('table',{},
-        h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
-        h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))
+    const planGroups=d.plans.map(plan=>h('tbody',{},
+      h('tr',{class:'installment-group'},h('th',{colspan:4,scope:'rowgroup'},`${plan.clientName} · ${plan.debt?.description||'—'}`)),
+      ...(plan.items||[]).map(item=>h('tr',{},
+        h('td',{},String(item.number)),
+        h('td',{class:'n'},M.brl(item.amountCents)),
+        h('td',{},dBR(item.dueDate)),
+        h('td',{},item.paidAt?'Paga':'Em aberto')
       ))
     ));
-    const totalFooter=h('div',{class:'tw'},h('table',{class:'installment-total-table'},
-      h('tfoot',{},h('tr',{},
-        h('td',{},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
-        h('td',{class:'n'},M.brl(counts.outstandingCents))
-      ))
-    ));
+    const table=h('table',{class:'report-table installment-table'},
+      h('colgroup',{},...['installment-number','installment-value','installment-date','installment-status'].map(c=>h('col',{class:c}))),
+      h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
+      ...planGroups,
+      h('tfoot',{},h('tr',{},h('td',{colspan:3},'Valor total em aberto'),h('td',{class:'n'},M.brl(counts.outstandingCents))))
+    );
     return[
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),
-      h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),...sections):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
-      ...(d.plans.length?[totalFooter]:[]),
-      h('p',{},'Período considerado: início do parcelamento.')
+      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),h('div',{class:'tw'},table)):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.')
     ];
   };
   const dueDayReport=d=>{
     const rows=d.entries.map((e,i)=>h('tr',{},
       h('td',{},`${i+1}º`),h('td',{},e.client),h('td',{},dBR(e.dueDate)),
       h('td',{},e.isInstallment?'(Parcela)':'Dívida normal'),h('td',{class:'due-value'},M.brl(e.cents))));
-    const table=h('table',{class:'due-day-table'},
+    const table=h('table',{class:'report-table due-day-table'},
       h('colgroup',{},...['due-number','due-client','due-date','due-kind','due-value'].map(c=>h('col',{class:c}))),
       h('thead',{},h('tr',{},h('th',{},'Nº'),h('th',{},'Nome do cliente'),h('th',{},'Vencimento'),h('th',{},'Tipo'),h('th',{class:'due-value'},'Valor'))),
       h('tbody',{},...rows),
@@ -64,12 +62,11 @@ export function reportsView(X){
     return[
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Lista por vencimento'),` — Dia ${String(d.day).padStart(2,'0')}`),
-      h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
       d.entries.length?h('div',{},
         h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
         h('div',{class:'tw'},table)):
         h('p',{},'Nenhum vencimento encontrado para este dia.'),
-      h('p',{class:'due-day-note'},'Nas dívidas normais, o valor corresponde aos juros mensais. Para cada cliente com parcelas, é exibida apenas a parcela de vencimento mais próximo que corresponde ao dia escolhido.')
+      d.entries.length?h('p',{class:'due-day-note'},'Dívidas normais: juros do mês. Parcelamentos: parcela em aberto.') : null
     ];
   };
   show(top(h,'reports','Relatórios',home),

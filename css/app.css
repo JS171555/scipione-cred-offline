@@ -49,8 +49,9 @@ button,input,select,textarea{font-family:inherit}
   box-shadow:0 40px 80px -50px rgba(0,0,0,.95);font-family:var(--font-sans);font-size:.92rem;line-height:1.45}
 .report:empty{display:none}
 .report.land{page:land}
-.report h1{font-family:var(--font-serif);font-size:1.65rem;letter-spacing:.12em;color:#34302a;margin:0 0 .35rem}
-.report p{margin:0 0 .5rem}
+.report h1{font-family:var(--font-serif);font-size:1.75rem;letter-spacing:.1em;color:#34302a;margin:0 0 .2rem}
+.report>p{margin:0 0 .45rem;color:#655f54;font-size:.84rem}
+.report>p strong{color:#34302a;font-size:1rem;font-weight:700}
 .report .tw{overflow-x:auto;margin-top:1rem;-webkit-overflow-scrolling:touch}
 .report-hint{display:none;font-size:.78rem;color:#8c8477;margin:.75rem 0 0}
 @media(max-width:719px){.report-hint{display:block}}
@@ -58,19 +59,16 @@ button,input,select,textarea{font-family:inherit}
 .report col.c-client{width:23%}.report col.c-interest{width:19%}.report col.c-principal{width:18%}.report col.c-rate{width:7%}.report col.c-date{width:13%}.report col.c-notes{width:20%}
 .report th,.report td{border-bottom:1px solid #d8cfbe;padding:.55rem .6rem;text-align:left;vertical-align:top;overflow-wrap:break-word;line-height:1.4}
 .report thead th{background:#e8dfc9;border-bottom:1px solid #b89a62;font-weight:600;font-size:.78rem;letter-spacing:.02em;text-transform:uppercase;color:#34302a;vertical-align:top}
-.report th.n{text-align:left}
-.report td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.report th.n,.report td.n{text-align:right;font-variant-numeric:tabular-nums}
+.report td.n{white-space:nowrap}
+.report tbody tr:nth-child(even){background:#f0ebdf}
 .report tfoot td{font-weight:700;background:#efe9dc;border-bottom:0;border-top:1px solid #b89a62}
-.report tbody tr:last-child td{border-bottom:1px solid #d8cfbe}
-.report-plan{margin-top:1.2rem}
-.report-plan+.report-plan{padding-top:.9rem;border-top:1px solid #d8cfbe}
-.report-plan h2{margin:0 0 .45rem;font-family:var(--font-sans);font-size:1rem;line-height:1.35;letter-spacing:0;color:#34302a}
-.report-plan>p{font-size:.85rem}
+.report .installment-table col.installment-number{width:18%}.report .installment-table col.installment-value{width:22%}.report .installment-table col.installment-date{width:28%}.report .installment-table col.installment-status{width:32%}
+.report .installment-group th{background:#e8dfc9;border-bottom:1px solid #b89a62;color:#34302a;font-size:.88rem;font-weight:700;text-align:left}
 .report .due-day-table col.due-number{width:8%}.report .due-day-table col.due-client{width:38%}.report .due-day-table col.due-date{width:18%}.report .due-day-table col.due-kind{width:19%}.report .due-day-table col.due-value{width:17%}
-.report .due-day-table tbody tr:nth-child(even){background:#f0ebdf}
 .report .due-day-table th.due-value,.report .due-day-table td.due-value{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .report .due-day-table td.due-value{font-weight:700;color:#34302a}
-.report .due-day-note{margin-top:.9rem;color:#655f54;font-size:.8rem}
+.report .due-day-note{margin-top:.7rem!important;color:#655f54!important;font-size:.78rem!important}
 
 @media print{
   html,body{background:#fff}
@@ -86,7 +84,7 @@ button,input,select,textarea{font-family:inherit}
   .report thead th{font-size:8pt;letter-spacing:.025em}
   .report td.n{white-space:normal}
   .report .tw{height:auto!important;max-height:none!important;overflow:visible!important}
-  .report table,.report-plan{break-inside:auto}
+  .report table{break-inside:auto}
   .report tr{break-inside:avoid;page-break-inside:avoid}
   thead{display:table-header-group}
 }
