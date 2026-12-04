@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{test}from'node:test';
-import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx,excludeInstallmentClients}from'../src/export/reports.js';
+import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx,excludeInstallmentClients,installmentReportCounts}from'../src/export/reports.js';
 
 import{installmentsXlsxBytes}from'../src/export/reports.js';
 
@@ -62,6 +62,14 @@ test('consolida dívidas normais e parcelas por dia sem repetir dívida vinculad
     ['Ana Souza',75000,false],['Ana Souza',250000,true],['João Silva',10000,false]
   ]);
   assert.equal(dueDayEntries(6,{debts:data.debts,plans:data.plans,clients:data.clients}).length,3);
+});
+
+test('conta os parcelamentos e as parcelas exibidos no relatório',()=>{
+  assert.deepEqual(installmentReportCounts([
+    {items:[{number:1},{number:2}]},
+    {items:[{number:1}]}
+  ]),{plans:2,items:3});
+  assert.deepEqual(installmentReportCounts([]),{plans:0,items:0});
 });
 
 test('mostra somente a parcela de vencimento mais próximo por cliente no dia selecionado',()=>{

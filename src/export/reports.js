@@ -24,6 +24,7 @@ export async function load(p){
 
 export const planIsFullyPaid=plan=>Array.isArray(plan?.items)&&plan.items.length>0&&plan.items.every(item=>!!item?.paidAt);
 export const installmentsInPeriod=(plans,p)=>plans.filter(plan=>!planIsFullyPaid(plan)&&inPeriod(plan.startDate,p));
+export const installmentReportCounts=plans=>({plans:plans.length,items:plans.reduce((n,plan)=>n+(plan.items||[]).length,0)});
 export async function loadInstallments(p){
   return{plans:installmentsInPeriod(await listPlans(),p)};
 }

@@ -23,13 +23,14 @@ export function reportsView(X){
       h('tbody',{},d.debts.map(x=>h('tr',{},h('td',{},x.client),h('td',{class:'n'},M.brl(x.interest)),h('td',{class:'n'},M.brl(x.principal)),h('td',{class:'n'},M.rate(x.rate)),h('td',{},dBR(x.due)),h('td',{},x.notes||x.description)))),
       h('tfoot',{},h('tr',{},h('td',{},`Total (${d.debts.length})`),h('td',{class:'n'},M.brl(d.interest)),h('td',{class:'n'},M.brl(d.principal)),h('td',{colspan:3})))))):h('p',{},'Nenhuma dívida registrada neste período.'),
     h('p',{},'Data: vencimento de cada dívida.')];
-  const installmentReport=(p,d)=>[h('h1',{},'SCIPIONE CRED'),h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
+  const installmentReport=(p,d)=>{const counts=R.installmentReportCounts(d.plans);return[h('h1',{},'SCIPIONE CRED'),h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
+    h('p',{class:'due-day-count'},`Total registrado: ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
     d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),...d.plans.map(plan=>h('section',{class:'report-plan'},
       h('h2',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),
       h('p',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Total: ${M.brl(plan.totalCents)} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`),
       h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
       h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))))))):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
-    h('p',{},'Período considerado: início do parcelamento.')];
+    h('p',{},'Período considerado: início do parcelamento.')]};
   const dueDayReport=d=>{
     const table=h('table',{class:'due-day-table'},
       h('colgroup',{},...['due-number','due-client','due-date','due-kind','due-value'].map(c=>h('col',{class:c}))),
@@ -41,8 +42,8 @@ export function reportsView(X){
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Lista por vencimento'),` — Dia ${String(d.day).padStart(2,'0')}`),
       h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
+      h('p',{class:'due-day-count'},`Total registrado: ${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'}`),
       d.entries.length?h('div',{},
-        h('p',{class:'due-day-count'},`${d.entries.length} ${d.entries.length===1?'vencimento':'vencimentos'}`),
         h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),
         h('div',{class:'tw'},table)):
         h('p',{},'Nenhum vencimento encontrado para este dia.'),
