@@ -277,6 +277,7 @@ ul.sub{list-style:none;margin:8px 0 0;padding:0 0 0 58px;display:grid;gap:6px;fo
   color:var(--muted);font-size:.9rem;text-align:center;margin:0}
 .installment-section{margin-top:24px}
 .installment-section>h2{margin:0 0 16px}
+.installment-section>.search{margin:0 0 16px}
 .installment-plan .section-head{align-items:flex-start}
 .installment-plan .section-head h2{font-family:var(--font-sans);font-size:1rem;line-height:1.4}
 .installment-plan .section-head p{margin:5px 0 0;font-size:.85rem}
