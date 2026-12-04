@@ -62,12 +62,9 @@ button,input,select,textarea{font-family:inherit}
 .report td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 .report tfoot td{font-weight:700;background:#efe9dc;border-bottom:0;border-top:1px solid #b89a62}
 .report tbody tr:last-child td{border-bottom:1px solid #d8cfbe}
-.report-plan{margin-top:1.2rem}
-.report-plan+.report-plan{padding-top:.9rem;border-top:1px solid #d8cfbe}
-.report-plan h2{margin:0 0 .45rem;font-family:var(--font-sans);font-size:1rem;line-height:1.35;letter-spacing:0;color:#34302a}
-.report-plan>p{font-size:.85rem}
-.report-total{display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;flex-wrap:wrap;margin-top:1rem;padding:.65rem .6rem;font-weight:700;background:#efe9dc;border-top:1px solid #b89a62}
-.report-total strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.report .report-plan-row td{background:#f0ebdf;border-top:1px solid #d8cfbe;font-size:.82rem}
+.report .report-plan-row strong{display:block;color:#34302a}
+.report .report-plan-row span{display:block;color:#655f54;margin-top:.15rem}
 .report .due-day-table col.due-number{width:8%}.report .due-day-table col.due-client{width:38%}.report .due-day-table col.due-date{width:18%}.report .due-day-table col.due-kind{width:19%}.report .due-day-table col.due-value{width:17%}
 .report .due-day-table th.due-value,.report .due-day-table td.due-value{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .report .due-day-table td.due-value{font-weight:700;color:#34302a}
