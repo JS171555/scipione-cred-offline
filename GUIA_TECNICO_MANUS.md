@@ -107,7 +107,7 @@ Use `enc()`/`list()`/`one()` em vez de criar formatos de registro paralelos. Fot
 
 ### 4.1 Representação de dinheiro
 
-- Valores monetários são **centavos inteiros**. Taxas são armazenadas em centésimos de ponto percentual; por exemplo, 15% é `1500`.
+- Valores monetários são **centavos inteiros**. Taxas são armazenadas em centésimos de ponto percentual; por exemplo, 15% é `1500`. Taxa `0` (0%) é permitida; o limite atual é definido por `MAXR` em `src/domain/money.js`.
 - `src/domain/money.js` define formatação/conversão e `interest(principal, rate)`. Juros mensais simples são derivados do principal e da taxa, com `BigInt` e arredondamento ao centavo.
 - Não use números de ponto flutuante como fonte persistida de valores em reais. Ao dividir um valor, distribua quociente e resto em centavos e garanta que a soma das parcelas seja exatamente igual ao total.
 
@@ -165,11 +165,13 @@ Backups antigos podem não conter `installment_plans`; a leitura atual fornece u
 
 Ao adicionar dados persistidos, inclua-os em criação, contagem, validação, backup, restauração por substituição e mesclagem. Só aumente a versão do formato quando necessário; mantenha leitura retrocompatível e teste backup antigo e novo, mesclagem e substituição. Nunca reduza validações para “fazer o backup passar”.
 
+A validação no backup deve aceitar exatamente os valores válidos no serviço de origem. Para taxas de dívidas, `0` é válido e `MAXR` define o teto; mantenha essa regra alinhada entre `src/services/debts.js`, `src/export/backup-format.js` e testes de ciclo de vida (criar/ler/restaurar). Uma divergência entre validadores pode tornar impossível restaurar um backup que o próprio app gerou.
+
 ---
 
 ## 6. Offline, integrações e segurança
 
-- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v18'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v19`, `sc-v20` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
+- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v19'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v20`, `sc-v21` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
 - Teste a primeira instalação com rede e a reabertura offline após ativação do Service Worker. Não use cache longo que impeça a atualização do `sw.js`/HTML.
 - Integrações externas são opcionais. ViaCEP, APICPF e Google Drive devem falhar com comportamento compreensível e não bloquear fluxos locais. Segredos de servidor como `APICPF_API_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
 - Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline.
