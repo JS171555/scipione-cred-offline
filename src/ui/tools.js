@@ -25,22 +25,38 @@ export function reportsView(X){
     h('p',{},'Data: vencimento de cada dívida.')];
   const installmentReport=(p,d)=>{
     const counts=R.installmentReportCounts(d.plans);
+    const pageSize=globalThis.matchMedia?.('(max-width: 600px)').matches?3:globalThis.matchMedia?.('(max-width: 1024px)').matches?6:10;
+    const pageCount=Math.max(1,Math.ceil(d.plans.length/pageSize));let currentPage=1;
+    const planRows=d.plans.flatMap((plan,index)=>{
+      const page=Math.floor(index/pageSize)+1,attrs={'data-report-page':page,hidden:page!==1};
+      return[
+        h('tr',{...attrs,class:'report-plan-row'},h('td',{colspan:4},h('strong',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),h('span',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`))),
+        ...(plan.items||[]).map(item=>h('tr',{...attrs},h('td',{},`${item.number}/${plan.count}`),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto')))
+      ];
+    });
     const table=h('table',{},
       h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
-      h('tbody',{},...d.plans.flatMap(plan=>[
-        h('tr',{class:'report-plan-row'},h('td',{colspan:4},h('strong',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),h('span',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`))),
-        ...(plan.items||[]).map(item=>h('tr',{},h('td',{},`${item.number}/${plan.count}`),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto')))
-      ])),
+      h('tbody',{},...planRows),
       h('tfoot',{},h('tr',{},
         h('td',{colspan:3},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
         h('td',{class:'n'},M.brl(counts.outstandingCents))
       ))
     );
+    const pageStatus=h('span',{class:'report-page-status','aria-live':'polite'});
+    const previous=h('button',{type:'button',class:'ghost report-page-button',onclick:()=>{currentPage=Math.max(1,currentPage-1);paintPage()}},'Anterior');
+    const next=h('button',{type:'button',class:'ghost report-page-button',onclick:()=>{currentPage=Math.min(pageCount,currentPage+1);paintPage()}},'Próxima');
+    const pageControls=h('nav',{class:'report-page-controls','aria-label':'Paginação dos parcelamentos',hidden:pageCount<=1},previous,pageStatus,next);
+    const paintPage=()=>{
+      for(const row of planRows)row.hidden=Number(row.getAttribute('data-report-page'))!==currentPage;
+      previous.disabled=currentPage===1;next.disabled=currentPage===pageCount;
+      pageStatus.textContent=`Página ${currentPage} de ${pageCount} · ${Math.min(pageSize,d.plans.length-(currentPage-1)*pageSize)} parcelamentos nesta página`;
+    };
+    paintPage();
     return[
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),
       h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),h('div',{class:'tw'},table)):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
+      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),pageControls,h('div',{class:'tw'},table)):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
       h('p',{},'Período considerado: início do parcelamento.')
     ];
   };

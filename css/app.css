@@ -62,6 +62,11 @@ button,input,select,textarea{font-family:inherit}
 .report td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 .report tfoot td{font-weight:700;background:#efe9dc;border-bottom:0;border-top:1px solid #b89a62}
 .report tbody tr:last-child td{border-bottom:1px solid #d8cfbe}
+.report-page-controls{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;margin:.75rem 0 0}
+.report-page-controls[hidden]{display:none}
+.report-page-status{color:#655f54;font-size:.82rem;font-variant-numeric:tabular-nums}
+.report-page-button{min-height:38px;padding:.35rem .75rem}
+.report-page-button:disabled{opacity:.48;cursor:not-allowed}
 .report .report-plan-row td{background:#f0ebdf;border-top:1px solid #d8cfbe;font-size:.82rem}
 .report .report-plan-row strong{display:block;color:#34302a}
 .report .report-plan-row span{display:block;color:#655f54;margin-top:.15rem}
@@ -84,7 +89,9 @@ button,input,select,textarea{font-family:inherit}
   .report thead th{font-size:8pt;letter-spacing:.025em}
   .report td.n{white-space:normal}
   .report .tw{height:auto!important;max-height:none!important;overflow:visible!important}
-  .report table,.report-plan{break-inside:auto}
+  .report table{break-inside:auto}
+  .report-page-controls{display:none!important}
+  .report tr[hidden]{display:table-row!important}
   .report tr{break-inside:avoid;page-break-inside:avoid}
   thead{display:table-header-group}
 }
