@@ -66,7 +66,6 @@ button,input,select,textarea{font-family:inherit}
 .report-plan+.report-plan{padding-top:.9rem;border-top:1px solid #d8cfbe}
 .report-plan h2{margin:0 0 .45rem;font-family:var(--font-sans);font-size:1rem;line-height:1.35;letter-spacing:0;color:#34302a}
 .report-plan>p{font-size:.85rem}
-.report .due-day-count{display:inline-flex;margin: .8rem 0 0;padding:.3rem .7rem;border-radius:999px;background:#e8dfc9;color:#34302a;font-size:.78rem;font-weight:600;letter-spacing:.02em}
 .report .due-day-table col.due-number{width:8%}.report .due-day-table col.due-client{width:38%}.report .due-day-table col.due-date{width:18%}.report .due-day-table col.due-kind{width:19%}.report .due-day-table col.due-value{width:17%}
 .report .due-day-table tbody tr:nth-child(even){background:#f0ebdf}
 .report .due-day-table th.due-value,.report .due-day-table td.due-value{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
