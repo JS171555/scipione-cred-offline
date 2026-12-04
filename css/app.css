@@ -63,9 +63,12 @@ button,input,select,textarea{font-family:inherit}
 .report td.n{white-space:nowrap}
 .report tbody tr:nth-child(even){background:#f0ebdf}
 .report tfoot td{font-weight:700;background:#efe9dc;border-bottom:0;border-top:1px solid #b89a62}
-.report .report-installment-table col.installment-number{width:18%}.report .report-installment-table col.installment-value{width:22%}.report .report-installment-table col.installment-date{width:28%}.report .report-installment-table col.installment-status{width:32%}
-.report .installment-group th{background:transparent;border-bottom:0;border-top:1px solid #d8cfbe;color:#34302a;font-size:.85rem;font-weight:700;text-align:left;text-transform:none}
+.report .installment-table col.installment-number{width:18%}.report .installment-table col.installment-value{width:22%}.report .installment-table col.installment-date{width:28%}.report .installment-table col.installment-status{width:32%}
+.report .installment-group th{background:#e8dfc9;border-bottom:1px solid #b89a62;color:#34302a;font-size:.88rem;font-weight:700;text-align:left}
 .report .due-day-table col.due-number{width:8%}.report .due-day-table col.due-client{width:38%}.report .due-day-table col.due-date{width:18%}.report .due-day-table col.due-kind{width:19%}.report .due-day-table col.due-value{width:17%}
+.report .due-day-table th.due-value,.report .due-day-table td.due-value{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.report .due-day-table td.due-value{font-weight:700;color:#34302a}
+.report .due-day-note{margin-top:.7rem!important;color:#655f54!important;font-size:.78rem!important}
 
 @media print{
   html,body{background:#fff}
