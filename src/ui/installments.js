@@ -8,13 +8,14 @@ import{watch,unwatch}from'../core/live.js';
 import{isUnlocked}from'../security/auth.js';
 import{icon}from'./icons.js';
 import{clientAvatar}from'./avatar.js';
+import{pager}from'./kit.js';
 
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dBR=s=>String(s||'').split('-').reverse().join('/');
 
 export async function installmentsView({h,show,home}){
   unwatch();
-  const state={clientId:'',debtId:'',clientQuery:'',count:'6',startDate:today(),firstDueDate:addMonths(today(),1),autoDue:true};
+  const state={clientId:'',debtId:'',clientQuery:'',count:'6',startDate:today(),firstDueDate:addMonths(today(),1),autoDue:true,plansPage:1};
   const err=h('p',{class:'error',role:'alert'}),balance=h('p',{class:'summary'}),debtSelect=h('select',{id:'installment-debt'}),preview=h('div'),plansOut=h('div');
   const clientResults=h('div',{id:'installment-client-results',class:'client-search-results',role:'listbox','aria-label':'Resultados da busca de clientes',hidden:true});
   const selectedClient=h('div',{class:'selected-client-row',hidden:true});
@@ -89,7 +90,10 @@ export async function installmentsView({h,show,home}){
   };
   const paintPlans=()=>{
     if(!plans.length){plansOut.replaceChildren(h('p',{class:'empty'},icon('wallet',26),'Nenhum parcelamento cadastrado.'));return}
-    plansOut.replaceChildren(...plans.map(p=>{
+    const pageSize=(globalThis.innerWidth||1024)<=600?3:(globalThis.innerWidth||1024)<=1024?6:10;
+    const pages=Math.max(1,Math.ceil(plans.length/pageSize));state.plansPage=Math.min(Math.max(1,state.plansPage),pages);
+    const start=(state.plansPage-1)*pageSize,visible=plans.slice(start,start+pageSize);
+    const cards=visible.map(p=>{
       const debt=p.debt,rows=(p.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),
         h('td',{},h('input',{type:'checkbox',checked:!!item.paidAt,'aria-label':`${item.paidAt?'Desmarcar':'Marcar'} parcela ${item.number} ${item.paidAt?'como não paga':'como paga'}`,onchange:async e=>{
           const checkbox=e.currentTarget;checkbox.disabled=true;err.textContent='';
@@ -108,7 +112,9 @@ export async function installmentsView({h,show,home}){
       return h('section',{class:'card installment-plan'},h('div',{class:'section-head'},h('div',{},h('h2',{},`${p.clientName} · ${debt?.description||'Dívida não encontrada'}`),h('p',{class:'muted'},`Saldo atual da dívida: ${M.brl(debt?.principal||0)}`)),
           h('div',{class:'installment-plan-actions'},h('span',{class:'badge'},`${p.count} ${p.count===1?'parcela':'parcelas'}`),remove)),
         h('div',{class:'installment-table-wrap'},h('table',{class:'installment-table'},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{},'Valor'),h('th',{},'Vencimento'),h('th',{},'Marcar'))),h('tbody',{},rows))));
-    }));
+    });
+    const navigation=pager(h,{page:state.plansPage,pages,total:plans.length,from:start+1,to:start+visible.length,singular:'parcelamento',plural:'parcelamentos',label:'Paginação de parcelamentos registrados',onPage:n=>{state.plansPage=n;paintPlans()}});
+    plansOut.replaceChildren(...cards,navigation);
   };
   const load=async()=>{
     if(!isUnlocked())return;

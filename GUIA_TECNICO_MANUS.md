@@ -147,6 +147,8 @@ Na lista de clientes, `src/ui/clientlist.js` é responsável por estado/controle
 - Preserve navegação por teclado, rótulos associados, mensagens `role="alert"`/`role="status"`, foco visível, alvos de toque e `prefers-reduced-motion`.
 - Reutilize variáveis e componentes de `css/app.css` e `css/ui.css`. Teste em larguras mobile, tablet e desktop; não resolva layout mobile ampliando a página inteira ou escondendo conteúdo funcional.
 
+Na tela **Parcelamentos registrados**, `src/ui/installments.js` pagina os planos usando `pager()` de `src/ui/kit.js`: 3 por página até 600 px, 6 até 1024 px e 10 em telas maiores. A cada baixa, estorno ou exclusão, confira que a página atual continua válida e que a lista e sua contagem são atualizadas.
+
 ### 5.3 Relatórios e Excel
 
 `src/export/reports.js` contém consultas e transformação dos dados; `reportsView()` e os renderizadores de prévia estão em `src/ui/tools.js`; estilos de impressão e visualização ficam em `css/app.css`. Os relatórios existentes têm semânticas distintas:
@@ -171,7 +173,7 @@ A validação no backup deve aceitar exatamente os valores válidos no serviço 
 
 ## 6. Offline, integrações e segurança
 
-- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v19'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v20`, `sc-v21` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
+- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v20'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/installments.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v21`, `sc-v22` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
 - Teste a primeira instalação com rede e a reabertura offline após ativação do Service Worker. Não use cache longo que impeça a atualização do `sw.js`/HTML.
 - Integrações externas são opcionais. ViaCEP, APICPF e Google Drive devem falhar com comportamento compreensível e não bloquear fluxos locais. Segredos de servidor como `APICPF_API_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
 - Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline.
@@ -213,6 +215,7 @@ Para cada mudança:
 
 - **Clientes/dívidas:** buscar e filtrar registros, abrir perfil, editar/cancelar e confirmar atualização após alterações.
 - **Parcelamentos:** criar com datas e centavos válidos, marcar e desmarcar uma parcela; conferir que saldo, relatórios e filtros refletem o estado atualizado sem duplicar a dívida vinculada.
+- **Parcelamentos registrados:** verificar a paginação adaptativa da tela (`src/ui/installments.js`): 3 planos por página até 600 px, 6 até 1024 px e 10 em telas maiores; após baixa, estorno ou exclusão, confirmar que a página continua válida e a contagem é corrigida.
 - **Relatórios:** pré-visualizar cada tipo em retrato/paisagem; se houver mais planos que o limite da tela, navegar entre páginas; imprimir e conferir que todos os planos aparecem, inclusive os que não estão na página visível; exportar Excel e conferir abas e totais.
 - **PWA/offline:** atualizar com rede e nova versão do `sw.js`, confirmar ativação do worker e abrir novamente sem rede; validar que os arquivos necessários foram incluídos em `FILES`.
 - **Mobile/acessibilidade:** verificar alvos de toque, controles de próxima/anterior, rolagem horizontal de tabelas, foco de teclado, rótulos e mensagens de estado/erro.
