@@ -171,8 +171,8 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 - Métricas em tempo real: saldo total, projeção de juros mensais, clientes ativos e contagem de vencidas e a vencer.
 - Últimos clientes cadastrados e atividades recentes, ambos lidos do banco cifrado.
 - Relatório de dívidas mensal ou diário: dívidas registradas no período e movimentações do histórico, em A4 retrato/paisagem, com pré-visualização e impressão pelo navegador; a impressão ocupa as páginas necessárias sem limite artificial de altura.
-- Relatório de parcelamentos mensal ou diário, filtrado pela data de início do plano, com parcelas, valores, vencimentos e situação.
-- Lista consolidada por dia de vencimento, com dívidas normais e parcelas na mesma relação; para cada cliente parcelado, mostra apenas a parcela mais próxima daquele dia. Inclui impressão A4 multipágina e exportação Excel sem paginação truncada na interface.
+- Relatório de parcelamentos mensal ou diário, filtrado pela data de início do plano, com parcelas, valores, vencimentos e situação; planos totalmente quitados não são exibidos.
+- Lista consolidada por dia de vencimento, com dívidas normais e parcelas em aberto na mesma relação; parcelas pagas são omitidas e, para cada cliente parcelado, mostra apenas a parcela mais próxima daquele dia. Inclui impressão A4 multipágina e exportação Excel sem paginação truncada na interface.
 - Exportação `.xlsx` de dívidas com as abas **Dívidas** e **Movimentações**; para parcelamentos, abas **Parcelamentos** e **Parcelas**, incluindo situação de pagamento. Os arquivos são gerados por um escritor próprio de XML + ZIP, sem biblioteca de planilha.
 
 ### Backup e restauração

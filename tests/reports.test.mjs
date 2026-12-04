@@ -28,11 +28,12 @@ test('exporta abas de parcelamentos e parcelas com os dados persistidos',async()
 test('filtra parcelamentos pelo início no mês ou no dia sem alterar os registros',()=>{
   const plans=[
     {id:'a',startDate:'2026-11-22',items:[{number:1,paidAt:null}]},
-    {id:'b',startDate:'2026-11-03',items:[{number:1,paidAt:123}]},
-    {id:'c',startDate:'2026-12-01',items:[{number:1,paidAt:null}]}
+    {id:'b',startDate:'2026-11-03',items:[{number:1,paidAt:123},{number:2,paidAt:456}]},
+    {id:'c',startDate:'2026-12-01',items:[{number:1,paidAt:null}]},
+    {id:'d',startDate:'2026-11-10',items:[{number:1,paidAt:123},{number:2,paidAt:null}]}
   ];
   const original=structuredClone(plans);
-  assert.deepEqual(installmentsInPeriod(plans,{mode:'month',value:'2026-11'}).map(p=>p.id),['a','b']);
+  assert.deepEqual(installmentsInPeriod(plans,{mode:'month',value:'2026-11'}).map(p=>p.id),['a','d']);
   assert.deepEqual(installmentsInPeriod(plans,{mode:'day',value:'2026-11-22'}).map(p=>p.id),['a']);
   assert.deepEqual(plans,original);
 });
@@ -65,6 +66,18 @@ test('mostra somente a parcela de vencimento mais próximo por cliente no dia se
   assert.deepEqual(entries.map(e=>[e.client,e.dueDate,e.cents,e.isInstallment]),[
     ['Ana Souza','2027-01-03',208334,true],['João Silva','2027-02-03',50000,true]
   ]);
+});
+
+test('omite parcelas pagas da lista por vencimento e mantém as parcelas em aberto',()=>{
+  const plans=[
+    {id:'p1',clientId:'c1',debtId:'d1',items:[
+      {number:1,amountCents:5000,dueDate:'2026-12-06',paidAt:123},
+      {number:2,amountCents:5000,dueDate:'2027-01-06',paidAt:null}
+    ]},
+    {id:'p2',clientId:'c2',debtId:'d2',items:[{number:1,amountCents:2500,dueDate:'2026-12-06',paidAt:456}]}
+  ];
+  const entries=dueDayEntries(6,{plans,clients:[{id:'c1',name:'Ana Souza'},{id:'c2',name:'João Silva'}]});
+  assert.deepEqual(entries.map(e=>[e.client,e.dueDate,e.cents]),[['Ana Souza','2027-01-06',5000]]);
 });
 
 test('formata a lista em português com valor brasileiro e marcação de parcela',()=>{

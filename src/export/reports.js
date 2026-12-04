@@ -20,7 +20,8 @@ export async function load(p){
   const sum=k=>debts.reduce((t,d)=>t+d[k],0);return{debts,moves,principal:sum('principal'),interest:sum('interest')};
 }
 
-export const installmentsInPeriod=(plans,p)=>plans.filter(plan=>inPeriod(plan.startDate,p));
+export const planIsFullyPaid=plan=>Array.isArray(plan?.items)&&plan.items.length>0&&plan.items.every(item=>!!item?.paidAt);
+export const installmentsInPeriod=(plans,p)=>plans.filter(plan=>!planIsFullyPaid(plan)&&inPeriod(plan.startDate,p));
 export async function loadInstallments(p){
   return{plans:installmentsInPeriod(await listPlans(),p)};
 }
@@ -36,7 +37,7 @@ export function dueDayEntries(day,{debts=[],plans=[],clients=[]}={}){
     entries.push({client:clientById.get(d.clientId)||'—',dueDate:d.due,cents:d.interest,isInstallment:false,key});
   }
   for(const p of plans)for(const item of p.items||[]){
-    if(Number(String(item.dueDate||'').slice(8,10))!==day)continue;
+    if(item.paidAt||Number(String(item.dueDate||'').slice(8,10))!==day)continue;
     const key=`installment:${p.debtId||p.id}:${item.number}`;if(seen.has(key))continue;seen.add(key);
     const client=clientById.get(p.clientId)||p.clientName||'—',clientKey=p.clientId||`name:${client}`;
     const candidate={client,dueDate:item.dueDate,cents:item.amountCents,isInstallment:true,key},current=installmentsByClient.get(clientKey);

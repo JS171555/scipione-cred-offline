@@ -28,7 +28,7 @@ export function reportsView(X){
       h('h2',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),
       h('p',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Total: ${M.brl(plan.totalCents)} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`),
       h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
-        h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))))))):h('p',{},'Nenhum parcelamento iniciado neste período.'),
+      h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))))))):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
     h('p',{},'Período considerado: início do parcelamento.')];
   const dueDayReport=d=>{
     const table=h('table',{class:'due-day-table'},
