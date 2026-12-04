@@ -25,26 +25,25 @@ export function reportsView(X){
     h('p',{},'Data: vencimento de cada dívida.')];
   const installmentReport=(p,d)=>{
     const counts=R.installmentReportCounts(d.plans);
-    const sections=d.plans.map(plan=>h('section',{class:'report-plan'},
-      h('h2',{},`${plan.clientName} · ${plan.debt?.description||'—'}`),
-      h('p',{},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`),
-      h('div',{class:'tw'},h('table',{},
-        h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
-        h('tbody',{},(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto'))))
-      ))
+    const planGroups=d.plans.map(plan=>h('tbody',{},
+      h('tr',{class:'installment-plan-heading'},h('th',{colspan:4,scope:'rowgroup'},`${plan.clientName} · ${plan.debt?.description||'—'}`)),
+      h('tr',{class:'installment-plan-meta'},h('td',{colspan:4},`${plan.count} ${plan.count===1?'parcela':'parcelas'} · Início: ${dBR(plan.startDate)} · 1º vencimento: ${dBR(plan.firstDueDate)}`)),
+      ...(plan.items||[]).map(item=>h('tr',{},h('td',{},String(item.number)),h('td',{class:'n'},M.brl(item.amountCents)),h('td',{},dBR(item.dueDate)),h('td',{},item.paidAt?'Paga':'Em aberto')))
     ));
-    const totalFooter=h('div',{class:'tw'},h('table',{class:'installment-total-table'},
+    const table=h('table',{class:'installment-report-table'},
+      h('colgroup',{},...['installment-number','installment-value','installment-date','installment-status'].map(c=>h('col',{class:c}))),
+      h('thead',{},h('tr',{},h('th',{},'Parcela'),h('th',{class:'n'},'Valor'),h('th',{},'Vencimento'),h('th',{},'Situação'))),
+      ...planGroups,
       h('tfoot',{},h('tr',{},
-        h('td',{},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
+        h('td',{colspan:3},`Total atual em aberto · ${counts.plans} ${counts.plans===1?'parcelamento':'parcelamentos'} · ${counts.items} ${counts.items===1?'parcela':'parcelas'}`),
         h('td',{class:'n'},M.brl(counts.outstandingCents))
       ))
-    ));
+    );
     return[
       h('h1',{},'SCIPIONE CRED'),
       h('p',{},h('strong',{},'Relatório de parcelamentos'),` — ${R.label(p)}`),
       h('p',{},`Gerado em ${new Date().toLocaleString('pt-BR')}`),
-      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),...sections):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
-      ...(d.plans.length?[totalFooter]:[]),
+      d.plans.length?h('div',{},h('p',{class:'report-hint'},'Deslize a tabela para o lado para ver todas as colunas.'),h('div',{class:'tw'},table)):h('p',{},'Nenhum parcelamento em aberto iniciado neste período.'),
       h('p',{},'Período considerado: início do parcelamento.')
     ];
   };
