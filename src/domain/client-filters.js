@@ -13,8 +13,9 @@ export function dueDayEntries(clientId,{debts=[],plans=[]},day,kind='all'){
     .map(d=>({type:'normal',description:d.description||'Dívida',dueDate:d.due,amountCents:d.principal}));
   const installments=kind==='normal'?[]:plans.filter(p=>p.clientId===clientId).flatMap(p=>(p.items||[])
     .filter(item=>!item.paidAt&&item.amountCents>0&&Number(item.dueDate?.slice(8,10))===selected)
-    .map(item=>({type:'installment',description:`Parcela ${item.number}`,dueDate:item.dueDate,amountCents:item.amountCents})));
-  return [...normal,...installments];
+    .map(item=>({type:'installment',description:`Parcela ${item.number}`,dueDate:item.dueDate,amountCents:item.amountCents})))
+    .sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+  return [...normal,...installments.slice(0,1)];
 }
 export const sumDueDayEntries=entries=>entries.reduce((total,e)=>total+e.amountCents,0);
 

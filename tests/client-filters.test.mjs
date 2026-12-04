@@ -49,9 +49,9 @@ test('filtra o dia do mês em qualquer período e soma somente valores ainda em 
     {number:4,amountCents:500,dueDate:'2027-02-07',paidAt:null}
   ]}]};
   const both=dueDayEntries('a',data,6,'all');
-  assert.deepEqual(both.map(x=>x.amountCents),[3500,1200,1800]);
-  assert.equal(sumDueDayEntries(both),6500);
+  assert.deepEqual(both.map(x=>x.amountCents),[3500,1200]);
+  assert.equal(sumDueDayEntries(both),4700);
   assert.deepEqual(dueDayEntries('a',data,6,'normal').map(x=>x.amountCents),[3500]);
-  assert.deepEqual(dueDayEntries('a',data,6,'installments').map(x=>x.amountCents),[1200,1800]);
+  assert.deepEqual(dueDayEntries('a',data,6,'installments').map(x=>x.amountCents),[1200]);
   assert.deepEqual(dueDayEntries('a',data,32,'all'),[]);
 });
