@@ -11,12 +11,14 @@ const dBR=s=>s?s.split('-').reverse().join('/'):'—';
 export const inPeriod=(iso,p)=>p.mode==='day'?iso===p.value:iso.slice(0,7)===p.value;
 export const isoOf=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
 export const label=p=>p.mode==='day'?'Dia '+dBR(p.value):`${MESES[+p.value.slice(5,7)-1]}/${p.value.slice(0,4)}`;
+export const excludeInstallmentClients=(records,plans)=>{const ids=new Set(plans.map(plan=>plan.clientId));return records.filter(record=>!ids.has(record.clientId))};
 
 // Dívidas registradas no período (data do registro) + movimentações do histórico ocorridas no período.
 export async function load(p){
-  const cs=new Map((await listClients()).map(c=>[c.id,c.name])),nm=id=>cs.get(id)||'—';
-  const debts=(await listDebts()).filter(d=>inPeriod(d.date,p)).map(d=>({...d,client:nm(d.clientId)})).sort((a,b)=>a.date.localeCompare(b.date)||a.client.localeCompare(b.client,'pt-BR'));
-  const moves=(await list('history')).filter(e=>inPeriod(isoOf(e.createdAt),p)).sort((a,b)=>a.createdAt-b.createdAt).map(e=>({...e,client:nm(e.clientId)}));
+  const[clients,allDebts,history,plans]=await Promise.all([listClients(),listDebts(),list('history'),listPlans()]);
+  const cs=new Map(clients.map(c=>[c.id,c.name])),nm=id=>cs.get(id)||'—';
+  const debts=excludeInstallmentClients(allDebts,plans).filter(d=>inPeriod(d.date,p)).map(d=>({...d,client:nm(d.clientId)})).sort((a,b)=>a.date.localeCompare(b.date)||a.client.localeCompare(b.client,'pt-BR'));
+  const moves=excludeInstallmentClients(history,plans).filter(e=>inPeriod(isoOf(e.createdAt),p)).sort((a,b)=>a.createdAt-b.createdAt).map(e=>({...e,client:nm(e.clientId)}));
   const sum=k=>debts.reduce((t,d)=>t+d[k],0);return{debts,moves,principal:sum('principal'),interest:sum('interest')};
 }
 

@@ -1,8 +1,16 @@
 import assert from'node:assert/strict';
 import{test}from'node:test';
-import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx}from'../src/export/reports.js';
+import{installmentsInPeriod,dueDayEntries,dueDayText,dueDayXlsx,excludeInstallmentClients}from'../src/export/reports.js';
 
 import{installmentsXlsxBytes}from'../src/export/reports.js';
+
+test('relatório de dívidas e movimentações exclui clientes com parcelamento',()=>{
+  const plans=[{clientId:'c2',items:[{number:1,paidAt:null}]}];
+  const debts=[{id:'d1',clientId:'c1'},{id:'d2',clientId:'c2'}];
+  const history=[{id:'h1',clientId:'c1'},{id:'h2',clientId:'c2'}];
+  assert.deepEqual(excludeInstallmentClients(debts,plans).map(x=>x.id),['d1']);
+  assert.deepEqual(excludeInstallmentClients(history,plans).map(x=>x.id),['h1']);
+});
 
 test('exporta abas de parcelamentos e parcelas com os dados persistidos',async()=>{
   const previous=globalThis.fflate;
