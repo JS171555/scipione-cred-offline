@@ -463,11 +463,16 @@ ul.sub{list-style:none;margin:8px 0 0;padding:0 0 0 58px;display:grid;gap:6px;fo
 
 dialog.viewer{border:0;border-radius:var(--r-xl);padding:16px;max-width:min(94vw,880px);max-height:92dvh;overflow:auto;
   background:var(--surface);color:var(--ivory);box-shadow:0 50px 90px -40px #000}
-dialog.quick-backup-password{width:min(440px,calc(100vw - 32px));border:0;border-radius:var(--r-xl);padding:24px;
+dialog.quick-backup-password{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  overflow:auto;overscroll-behavior:contain;border:0;border-radius:var(--r-xl);padding:clamp(18px,5vw,24px);
   background:var(--surface);color:var(--ivory);box-shadow:0 50px 90px -40px #000}
 dialog.quick-backup-password::backdrop{background:rgba(3,3,3,.82);backdrop-filter:blur(6px)}
-dialog.quick-backup-password h2{margin:0 0 10px;font-family:var(--font-serif);color:var(--gold-strong)}
-dialog.quick-backup-password p{margin:0 0 14px}
+dialog.quick-backup-password .quick-backup-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+dialog.quick-backup-password h2{min-width:0;margin:0;font-family:var(--font-serif);color:var(--gold-strong)}
+dialog.quick-backup-password .quick-backup-close{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;margin:-6px -8px -6px 0;color:var(--muted)}
+dialog.quick-backup-password .quick-backup-close:hover{color:var(--ivory)}
+dialog.quick-backup-password .quick-backup-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+dialog.quick-backup-password p{margin:0 0 14px;line-height:1.5}
 dialog.quick-backup-password input{font-size:16px}
 dialog.viewer::backdrop{background:rgba(3,3,3,.82);backdrop-filter:blur(6px)}
 dialog.viewer img{display:block;max-width:100%;border-radius:12px;margin:0 0 14px}
