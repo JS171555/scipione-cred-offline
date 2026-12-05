@@ -6,7 +6,7 @@
 
 **Gestão offline e criptografada de clientes e dívidas.**
 
-Um cofre que roda inteiro no navegador: os dados ficam no seu aparelho, cifrados com a sua senha, e não são enviados a nenhum servidor.
+Um cofre local-first que roda no navegador: os dados do app ficam no aparelho, cifrados com a senha do cofre. Somente quando você escolhe uma integração opcional, dados limitados são enviados ao provedor correspondente; o Backup Rápido envia ao Supabase apenas o ZIP já criptografado com uma senha própria.
 
 [![App Online na Vercel](https://img.shields.io/badge/App%20Online-Vercel-B89A62?style=for-the-badge&logo=vercel&logoColor=white)](https://scipione-cred-offline.vercel.app/)
 [![Espelho no GitHub Pages](https://img.shields.io/badge/Espelho-GitHub%20Pages-171717?style=for-the-badge&logo=github&logoColor=B89A62)](https://js171555.github.io/scipione-cred-offline/)
@@ -57,11 +57,11 @@ Um cofre que roda inteiro no navegador: os dados ficam no seu aparelho, cifrados
 
 | Princípio | Como está implementado |
 | --- | --- |
-| **Local-first** | IndexedDB é a única base de dados. Não há servidor de contas, sincronização ou analytics do aplicativo. |
+| **Local-first** | IndexedDB é a base de dados; não há servidor de contas, sincronização automática ou analytics. Backups opcionais podem ser enviados manualmente ao Google Drive ou ao Supabase. |
 | **Criptografia real** | Web Crypto API: PBKDF2-SHA256 com 600.000 iterações deriva a chave que embrulha a chave dos dados, e cada registro é cifrado em AES-GCM 256. |
 | **Sem etapa de build** | ES Modules servidos como estão. Sem bundler, sem transpiler, sem `node_modules` para usar o app. |
-| **Pegada de rede mínima** | CSP no `index.html`: `script-src 'self'` mais o Google Identity Services, sem `unsafe-eval`, e `connect-src` restrito a `'self'`, Google e ViaCEP. |
-| **Funciona sem internet** | Service Worker com *cache-first* para todos os arquivos da aplicação: após o primeiro carregamento, o app abre offline. |
+| **Pegada de rede mínima** | CSP no `index.html`: scripts de terceiros continuam bloqueados; conexões são restritas a `'self'`, Google, ViaCEP e ao Storage Supabase para o Backup Rápido opcional. |
+| **Funciona sem internet** | Service Worker com *cache-first* para os arquivos da aplicação: após o primeiro carregamento, o app abre offline. Backup Rápido, Google Drive e consultas externas só funcionam online; o backup local segue disponível offline. |
 | **Honesto sobre riscos** | A documentação declara o que a criptografia **não** protege, e o app avisa antes de qualquer cadastro que a senha não tem recuperação. |
 
 ---
@@ -70,7 +70,7 @@ Um cofre que roda inteiro no navegador: os dados ficam no seu aparelho, cifrados
 
 **Serve bem** a quem empresta dinheiro, trabalha com crédito informal ou gerencia cobranças e quer controle total dos dados: cadastro de clientes, dívidas com juros mensais, vencimentos, parcelamentos, baixa de parcelas, documentos anexos, relatórios A4 e backups verificáveis.
 
-**Não serve** a quem precisa de contabilidade, emissão de contrato, cobrança automática ou multiusuário. Também não sincroniza aparelhos por conta própria; a baixa financeira ocorre pelas parcelas de um plano, não por um fluxo independente de quitação.
+**Não serve** a quem precisa de contabilidade, emissão de contrato, cobrança automática ou multiusuário. Não há sincronização automática entre aparelhos; as transferências são backups manuais. A baixa financeira ocorre pelas parcelas de um plano, não por um fluxo independente de quitação.
 
 ---
 
@@ -79,7 +79,7 @@ Um cofre que roda inteiro no navegador: os dados ficam no seu aparelho, cifrados
 | Ambiente | URL | Observações |
 | --- | --- | --- |
 | Produção (Vercel) | https://scipione-cred-offline.vercel.app/ | Recomendada. Validação online de CPF disponível quando `APICPF_API_KEY` está configurada. |
-| Espelho (GitHub Pages) | https://js171555.github.io/scipione-cred-offline/ | Site puramente estático: a rota `/api/cpf` não existe, então a validação de CPF fica manual. |
+| Espelho (GitHub Pages) | https://js171555.github.io/scipione-cred-offline/ | Site puramente estático: rotas `/api/*` não existem; APICPF e Backup Rápido ficam indisponíveis. |
 
 > **Cada origem tem o próprio cofre.** `localhost`, Vercel e GitHub Pages usam três bases IndexedDB independentes, cada uma com sua senha. Trocar de endereço não migra nada: para levar os dados de um ao outro, use Backup e Restauração.
 
@@ -183,6 +183,7 @@ A navegação muda com a largura: barra inferior até 767 px, *rail* de 96 px en
 - Restauração em dois modos: **mesclar** (cliente com o mesmo CPF/CNPJ não é duplicado; dívida com `id` já existente é ignorada) ou **substituir tudo**.
 - Verificação de estrutura, hashes e relacionamentos antes de tocar no banco; se um arquivo não confere, nada é alterado.
 - Google Drive opcional: envio, listagem e restauração usando escopo `drive.file` e OAuth no navegador.
+- Backup Rápido (Supabase) opcional: botões **Backup** e **Restaurar**, ZIP sempre criptografado com senha própria e transferência por URLs assinadas em bucket privado. Requer configuração das variáveis server-side da Vercel e funciona somente online; não altera o backup local nem o Google Drive. Veja [`docs/backup-rapido-supabase.md`](docs/backup-rapido-supabase.md).
 
 ### Interface e acessibilidade
 
@@ -577,6 +578,7 @@ Nginx, Caddy ou `npx serve` funcionam igualmente. Mantenha HTTPS, não aplique c
 
 - [`docs/README.md`](docs/README.md) — documentação técnica do núcleo, módulos e decisões de interface
 - [`docs/google-drive.md`](docs/google-drive.md) — OAuth, clientes, testadores e erros comuns
+- [`docs/backup-rapido-supabase.md`](docs/backup-rapido-supabase.md) — configuração do bucket privado, variáveis Vercel e modelo de segurança do Backup Rápido
 - [`docs/apicpf.md`](docs/apicpf.md) — validação de CPF, fluxo, limites e privacidade
 - [`docs/auditoria-ui-ux-codigo.md`](docs/auditoria-ui-ux-codigo.md) — auditoria de interface, experiência e código
 - [`ALTERACOES.md`](ALTERACOES.md) — registro das mudanças mais recentes

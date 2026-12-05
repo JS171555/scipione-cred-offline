@@ -33,7 +33,7 @@
 
 ## 2. Arquitetura atual
 
-O SCIPIONE CRED é uma aplicação estática, local-first e offline-first, escrita em JavaScript ES Modules, HTML e CSS. Não há etapa de build nem dependências de instalação para executar o app. O banco de dados principal é o IndexedDB local, chamado `scipione-cred`; os dados não são enviados a um servidor do aplicativo.
+O SCIPIONE CRED é uma aplicação local-first e offline-first, escrita em JavaScript ES Modules, HTML e CSS, sem etapa de build ou dependências npm obrigatórias. O banco principal é o IndexedDB local `scipione-cred`; os dados não são sincronizados automaticamente. Integrações iniciadas pelo usuário incluem Google Drive e, na implantação Vercel configurada, Backup Rápido: este último envia somente o ZIP já criptografado ao bucket privado Supabase por URLs assinadas de curta duração.
 
 A senha do cofre protege uma chave de dados com PBKDF2-SHA256; os registros são cifrados com AES-GCM. O Service Worker mantém uma lista explícita de recursos em cache para operação offline. Cada origem/navegador tem seu próprio cofre. A transferência entre aparelhos ou origens é feita por backup e restauração.
 
@@ -53,7 +53,7 @@ A senha do cofre protege uma chave de dados com PBKDF2-SHA256; os registros são
 | Parcelamentos | `src/services/installments.js`, `src/ui/installments.js` | Criação, prévia, marcação/desmarcação de baixa e exclusão do plano. |
 | Painel e dados derivados | `src/services/dashboard.js`, `src/ui/dashboard.js` | Indicadores derivados dos clientes e dívidas. |
 | Relatórios e exportação | `src/export/reports.js`, `src/export/xlsx.js`, `src/ui/tools.js`, `css/app.css` | Relatórios de dívidas/movimentações, parcelamentos e vencimentos; prévia A4, impressão e Excel. |
-| Backup/restauração | `src/export/backup-format.js`, `src/export/backup.js`, `src/ui/tools.js` | ZIP, verificação de integridade, senha opcional e Google Drive opcional. |
+| Backup/restauração | `src/export/backup-format.js`, `src/export/backup.js`, `src/ui/tools.js`, `src/services/quick-backup.js` | ZIP, verificação de integridade, fluxo local existente, Google Drive e Backup Rápido Supabase opcionais. |
 | PWA e atualização | `src/pwa.js`, `sw.js`, `manifest.json` | Instalação, persistência e cache offline. |
 | Estilos e arquivos | `css/app.css`, `css/ui.css`, `src/files/process.js` | Tokens visuais, componentes, responsividade e tratamento de anexos. |
 | Testes | `tests/*.test.mjs` | Suíte nativa do Node; sem dependências de teste externas. |
@@ -165,6 +165,8 @@ O formato atual é `FORMAT=1`. `src/export/backup-format.js` lista `clients`, `d
 
 Backups antigos podem não conter `installment_plans`; a leitura atual fornece uma lista vazia. A restauração valida hashes e relacionamentos antes de gravar. A mesclagem respeita clientes/documentos existentes e verifica que o saldo de dívida combina com as parcelas já pagas; se não combinar, deve falhar com mensagem clara, sem fazer uma restauração parcial.
 
+O Backup Rápido é isolado em `src/services/quick-backup.js`, `src/server/quick-backup-api.js` e `api/quick-backup-{upload,download}.js`. O navegador deriva namespace opaco determinístico com PBKDF2-SHA256/600.000; a senha nunca é enviada às rotas nem ao Supabase. As funções Vercel validam a origem e o namespace, usam `SUPABASE_SERVICE_ROLE_KEY` apenas no servidor e emitem um URL/token assinado para um único caminho no bucket privado. O browser envia TUS em blocos de 6 MiB e baixa por URL assinada de 120 s. `readBackup` valida o ZIP antes de `restore(data,mode)`; o formato e os fluxos local/Drive permanecem separados. Use senha exclusiva de pelo menos 12 caracteres: a mesma senha identifica o mesmo espaço de backup e substitui o ZIP anterior. Veja `docs/backup-rapido-supabase.md` para configuração e limites. Não habilite acesso público ou políticas RLS para `anon` nesse bucket.
+
 Ao adicionar dados persistidos, inclua-os em criação, contagem, validação, backup, restauração por substituição e mesclagem. Só aumente a versão do formato quando necessário; mantenha leitura retrocompatível e teste backup antigo e novo, mesclagem e substituição. Nunca reduza validações para “fazer o backup passar”.
 
 A validação no backup deve aceitar exatamente os valores válidos no serviço de origem. Para taxas de dívidas, `0` é válido e `MAXR` define o teto; mantenha essa regra alinhada entre `src/services/debts.js`, `src/export/backup-format.js` e testes de ciclo de vida (criar/ler/restaurar). Uma divergência entre validadores pode tornar impossível restaurar um backup que o próprio app gerou.
@@ -173,10 +175,10 @@ A validação no backup deve aceitar exatamente os valores válidos no serviço 
 
 ## 6. Offline, integrações e segurança
 
-- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v22'`. Arquivo novo necessário à execução offline deve entrar na lista. Ao alterar qualquer recurso já servido pelo cache (por exemplo `src/ui/tools.js`, `src/ui/installments.js`, `src/ui/clientlist.js` ou `css/app.css`), incremente `V` para a próxima versão (`sc-v23`, `sc-v24` etc.) para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
+- `sw.js` usa a lista explícita `FILES`; no estado desta revisão a chave é `V='sc-v23'`. Inclua nela todo recurso local novo necessário à execução offline, como `src/services/quick-backup.js`. Ao alterar qualquer recurso já servido pelo cache, incremente `V` para a próxima versão (`sc-v24`, `sc-v25` etc.), para que o `install` abra cache novo e o `activate` remova os antigos. Não altere a lista/versionamento sem conferir o código atual; mantenha `sw.js` e a lista de arquivos consistentes.
 - Teste a primeira instalação com rede e a reabertura offline após ativação do Service Worker. Não use cache longo que impeça a atualização do `sw.js`/HTML.
-- Integrações externas são opcionais. ViaCEP, APICPF e Google Drive devem falhar com comportamento compreensível e não bloquear fluxos locais. Segredos de servidor como `APICPF_API_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
-- Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline.
+- Integrações externas são opcionais. ViaCEP, APICPF, Google Drive e Backup Rápido devem falhar com comportamento compreensível e não bloquear os fluxos locais. Segredos de servidor como `APICPF_API_KEY` e `SUPABASE_SERVICE_ROLE_KEY` nunca devem entrar no JavaScript entregue ao navegador; `client_secret` OAuth não é necessário no frontend.
+- Se adicionar uma origem ou serviço externo, atualize a CSP de `index.html` e as configurações de cabeçalho aplicáveis (`vercel.json`); explique os dados que saem do aparelho, limite-os ao mínimo e defina o comportamento offline. Para o Backup Rápido, `connect-src` autoriza `https://*.supabase.co`; segredos Supabase permanecem exclusivamente nas variáveis server-side da Vercel.
 - Não reduza PBKDF2, AES-GCM, validações de backup, confirmação de ações destrutivas ou proteções transacionais para simplificar implementação.
 
 ---

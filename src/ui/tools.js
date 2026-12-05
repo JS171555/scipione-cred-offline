@@ -1,4 +1,4 @@
-import*as R from '../export/reports.js';import*as B from '../export/backup.js';import*as M from '../domain/money.js';import{save}from '../export/lib.js';import{unwatch}from '../core/live.js';import{todayISO}from '../domain/due.js';import{icon}from './icons.js';import{filePicker,when}from './kit.js';import*as G from '../services/google-drive.js';
+import*as R from '../export/reports.js';import*as B from '../export/backup.js';import*as M from '../domain/money.js';import*as QB from '../services/quick-backup.js';import{save}from '../export/lib.js';import{unwatch}from '../core/live.js';import{todayISO}from '../domain/due.js';import{icon}from './icons.js';import{filePicker,when}from './kit.js';import*as G from '../services/google-drive.js';
 const dBR=s=>s?s.split('-').reverse().join('/'):'—';
 const top=(h,page,t,back)=>h('header',{class:'top','data-page':page},
   h('div',{class:'head'},h('button',{type:'button',class:'iconbtn back','aria-label':'Voltar',onclick:back},icon('back',20)),h('h1',{},t)));
@@ -260,6 +260,44 @@ export function backupView(X){
     loadDrive();
   }
 
+  const askQuickPassword=message=>new Promise(resolve=>{
+    const id='quick-backup-password',input=h('input',{id,type:'password',autocomplete:'off',enterkeyhint:'go',required:true});
+    const dialog=h('dialog',{class:'quick-backup-password','aria-label':'Senha do Backup Rápido'},h('h2',{},'Backup Rápido'),h('p',{class:'muted'},message),fld(h,id,'Senha do backup',input),h('p',{class:'muted small'},'Pressione Enter para continuar ou Esc para cancelar.'));
+    input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(input.value){dialog.returnValue='submit';dialog.close()}}});
+    dialog.addEventListener('close',()=>{const value=dialog.returnValue==='submit'?input.value:null;input.value='';dialog.remove();resolve(value)},{once:true});
+    document.body.append(dialog);dialog.showModal();input.focus();
+  });
+  const quickErr=h('p',{class:'error',role:'alert'}),quickOk=h('p',{class:'info',role:'status'});
+  const quickBackup=h('button',{class:'primary',type:'button',onclick:async()=>{
+    quickErr.textContent=quickOk.textContent='';let password=await askQuickPassword('Use uma senha exclusiva e forte, com pelo menos 12 caracteres. Ela criptografa o ZIP e localiza seu backup.');
+    if(password===null)return;
+    quickBackup.disabled=true;quickOk.textContent='Gerando e enviando o ZIP criptografado…';
+    try{const result=await QB.uploadQuickBackup(password);quickOk.textContent=`Backup Rápido criptografado enviado ao Supabase (${(result.bytes/1024/1024).toFixed(2)} MB).`;}
+    catch(x){quickOk.textContent='';quickErr.textContent=x.message||'Não foi possível enviar o Backup Rápido.';}
+    finally{password=null;quickBackup.disabled=false}
+  }},'Backup');
+  const quickRestore=h('button',{class:'ghost',type:'button',onclick:async()=>{
+    quickErr.textContent=quickOk.textContent='';let password=await askQuickPassword('Informe a mesma senha usada ao criar o Backup Rápido.');
+    if(password===null)return;
+    quickRestore.disabled=true;quickOk.textContent='Localizando e validando o backup…';
+    try{
+      const parsed=await QB.downloadQuickBackup(password);
+      const choice=prompt('Backup validado. Digite MESCLAR para adicionar os dados ou SUBSTITUIR para trocar todos os dados atuais. Cancele para não restaurar.');
+      if(choice===null){quickOk.textContent='';return}
+      const mode=choice.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if(mode!=='mesclar'&&mode!=='substituir')throw new Error('Opção inválida. Digite MESCLAR ou SUBSTITUIR.');
+      const rep=mode==='substituir';
+      if(rep&&!confirm('ATENÇÃO: todos os clientes, dívidas, documentos e histórico atuais serão APAGADOS e substituídos pelo backup. Se necessário, gere um backup atual antes. Continuar?')){quickOk.textContent='';return}
+      if(!rep&&!confirm('Os dados do backup serão adicionados. Clientes com o mesmo CPF/CNPJ não serão duplicados. Continuar?')){quickOk.textContent='';return}
+      const summary=await B.restore(parsed.data,mode);
+      quickOk.textContent=`Restauração concluída: ${summary.clients} cliente(s), ${summary.debts} dívida(s), ${summary.documents} documento(s), ${summary.history} registro(s) de histórico e ${summary.installment_plans||0} parcelamento(s).`;
+    }catch(x){quickOk.textContent='';quickErr.textContent=x.message||'Não foi possível restaurar o Backup Rápido.';}
+    finally{password=null;quickRestore.disabled=false}
+  }},'Restaurar');
+  const quickBackupCard=h('section',{class:'card quick-backup-card'},h('div',{class:'section-head'},h('h2',{},'Backup Rápido (Supabase)')),
+    h('p',{class:'muted'},'Salva um ZIP criptografado no bucket privado. Funciona com internet; backup local e Google Drive continuam independentes.'),
+    h('div',{class:'actions'},quickBackup,quickRestore),quickErr,quickOk);
+
   const driveCard=h('section',{class:'card drive-card'},
     h('div',{class:'section-head'},h('h2',{},icon('cloud',20),'Google Drive'),driveStatus),
     dErr,dOk,driveBody);
@@ -273,5 +311,5 @@ export function backupView(X){
       h('div',{class:'actions'},gen)),
     h('section',{class:'card'},h('h2',{},'Restaurar ou importar'),
       h('div',{class:'form-grid'},fld(h,'rf','Arquivo de backup (.zip)',filePicker(h,file,'Escolher arquivo'),true),fld(h,'rp','Senha do backup (se criptografado)',rpw,true)),
-      h('div',{class:'actions'},check),info),err,ok,driveCard);
+      h('div',{class:'actions'},check),info),err,ok,quickBackupCard,driveCard);
 }
