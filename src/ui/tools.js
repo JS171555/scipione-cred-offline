@@ -305,6 +305,7 @@ export function backupView(X){
 
   renderDrive();G.preload();
   show(top(h,'backup','Backup e restauração',home),
+    quickBackupCard,
     h('section',{class:'card'},h('h2',{},'Novo backup'),
       h('label',{class:'check'},enc,'Criptografar com senha (recomendado)'),
       h('div',{class:'form-grid'},bp,bp2),
@@ -312,5 +313,5 @@ export function backupView(X){
       h('div',{class:'actions'},gen)),
     h('section',{class:'card'},h('h2',{},'Restaurar ou importar'),
       h('div',{class:'form-grid'},fld(h,'rf','Arquivo de backup (.zip)',filePicker(h,file,'Escolher arquivo'),true),fld(h,'rp','Senha do backup (se criptografado)',rpw,true)),
-      h('div',{class:'actions'},check),info),err,ok,quickBackupCard,driveCard);
+      h('div',{class:'actions'},check),info),err,ok,driveCard);
 }
