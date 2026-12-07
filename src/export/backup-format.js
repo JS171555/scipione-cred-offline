@@ -47,7 +47,8 @@ export async function readBackup(bytes,password){
   if(m.encrypted){
     if(!password)throw err('NEEDS_PASSWORD','Este backup é criptografado. Informe a senha do backup.');
     let inner;try{inner=await openBytes(await deriveAesKey(password,unhex(m.salt),m.iter),z['payload.enc'])}catch{throw err('BAD_PASSWORD','Senha do backup incorreta ou arquivo corrompido.')}
-    return readBackup(inner);
+    const parsed=await readBackup(inner);
+    return{...parsed,encrypted:true};
   }
   const sums=m.sha256;if(!sums||typeof sums!=='object')throw err('INVALID','Backup sem verificação de integridade.');
   for(const p of Object.keys(z))if(p!=='manifest.json'&&!(p in sums))throw err('INVALID','Arquivo inesperado no backup: '+p);
@@ -55,5 +56,5 @@ export async function readBackup(bytes,password){
   const data={files:new Map(Object.keys(z).filter(p=>p.startsWith('files/')).map(p=>[p.slice(6,-4),z[p]]))};
   for(const k of[...LISTS,'settings'])data[k]=z[`data/${k}.json`]?P(f,z[`data/${k}.json`],k):k==='installment_plans'?[]:null;
   const bad=validate(data);if(bad.length)throw err('INVALID','Backup inconsistente: '+bad.slice(0,5).join(' '));
-  return{manifest:m,data};
+  return{manifest:m,data,encrypted:false};
 }

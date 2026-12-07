@@ -70,6 +70,6 @@ export async function downloadQuickBackup(password){
     if(error?.code==='BAD_PASSWORD')throw new Error('Senha incorreta ou arquivo corrompido. O backup não foi restaurado.');
     throw new Error(`O backup baixado não passou pela validação de integridade. ${error?.message||''}`.trim());
   }
-  if(parsed.manifest?.encrypted!==true)throw new Error('O arquivo remoto não está criptografado; a restauração foi cancelada por segurança.');
+  if(parsed.encrypted!==true)throw new Error('O arquivo remoto não está criptografado; a restauração foi cancelada por segurança.');
   return parsed;
 }

@@ -8,6 +8,7 @@ const mk=()=>({clients:[{id:'c1',name:'Ana',doc:'529.982.247-25',photoId:'p1',ph
 // ida e volta sem senha
 let z=await buildBackup(mk(),null),r=await readBackup(z);
 assert.equal(r.manifest.counts.clients,2);assert.deepEqual(r.data.debts[0].principal,500000);assert.deepEqual([...r.data.files.get('p1')],[...bytes]);assert.deepEqual(r.data.clients[0].photoPosition,{x:22.5,y:68,zoom:1.75});
+assert.equal(r.encrypted,false);
 assert.deepEqual(r.data.installment_plans,[]);
 // Taxa zero é válida no cadastro e deve continuar válida no ciclo de backup/restauração.
 const zeroRate=mk();zeroRate.debts[0].rate=0;
@@ -25,7 +26,7 @@ const oldRead=await readBackup(globalThis.fflate.zipSync(oldEntries));assert.dee
 // criptografado
 const e=await buildBackup(mk(),'senha-backup-1');
 await assert.rejects(readBackup(e),x=>x.code==='NEEDS_PASSWORD');await assert.rejects(readBackup(e,'errada'),x=>x.code==='BAD_PASSWORD');
-assert.equal((await readBackup(e,'senha-backup-1')).data.clients.length,2);
+const encryptedRead=await readBackup(e,'senha-backup-1');assert.equal(encryptedRead.data.clients.length,2);assert.equal(encryptedRead.encrypted,true);assert.equal(encryptedRead.manifest.encrypted,false);
 assert(!Buffer.from(e).includes(Buffer.from('Ana')),'nomes não podem aparecer em claro no backup criptografado');
 // adulteração e inconsistência
 const t=mk();t.debts[0].clientId='zzz';await assert.rejects(readBackup(await buildBackup(t,null)),x=>x.code==='INVALID');
