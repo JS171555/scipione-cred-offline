@@ -285,14 +285,8 @@ export function backupView(X){
     quickRestore.disabled=true;quickOk.textContent='Localizando e validando o backup…';
     try{
       const parsed=await QB.downloadQuickBackup(password);
-      const choice=prompt('Backup validado. Digite MESCLAR para adicionar os dados ou SUBSTITUIR para trocar todos os dados atuais. Cancele para não restaurar.');
-      if(choice===null){quickOk.textContent='';return}
-      const mode=choice.trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-      if(mode!=='mesclar'&&mode!=='substituir')throw new Error('Opção inválida. Digite MESCLAR ou SUBSTITUIR.');
-      const rep=mode==='substituir';
-      if(rep&&!confirm('ATENÇÃO: todos os clientes, dívidas, documentos e histórico atuais serão APAGADOS e substituídos pelo backup. Se necessário, gere um backup atual antes. Continuar?')){quickOk.textContent='';return}
-      if(!rep&&!confirm('Os dados do backup serão adicionados. Clientes com o mesmo CPF/CNPJ não serão duplicados. Continuar?')){quickOk.textContent='';return}
-      const summary=await B.restore(parsed.data,mode);
+      if(!confirm('ATENÇÃO: todos os dados atuais — clientes, dívidas, documentos e histórico — serão apagados e substituídos pelos dados deste backup. Se necessário, gere um backup do estado atual antes. Continuar?')){quickOk.textContent='';return}
+      const summary=await B.restore(parsed.data,'replace');
       quickOk.textContent=`Restauração concluída: ${summary.clients} cliente(s), ${summary.debts} dívida(s), ${summary.documents} documento(s), ${summary.history} registro(s) de histórico e ${summary.installment_plans||0} parcelamento(s).`;
     }catch(x){quickOk.textContent='';quickErr.textContent=x.message||'Não foi possível restaurar o Backup Rápido.';}
     finally{password=null;quickRestore.disabled=false}
