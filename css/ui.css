@@ -474,6 +474,8 @@ dialog.quick-backup-password .quick-backup-close:hover{color:var(--ivory)}
 dialog.quick-backup-password .quick-backup-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 dialog.quick-backup-password p{margin:0 0 14px;line-height:1.5}
 dialog.quick-backup-password input{font-size:16px}
+dialog.quick-backup-password .quick-backup-submit{width:100%;min-height:48px;margin-top:14px}
+dialog.quick-backup-password .quick-backup-submit:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 dialog.viewer::backdrop{background:rgba(3,3,3,.82);backdrop-filter:blur(6px)}
 dialog.viewer img{display:block;max-width:100%;border-radius:12px;margin:0 0 14px}
 

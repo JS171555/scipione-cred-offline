@@ -263,7 +263,9 @@ export function backupView(X){
   const askQuickPassword=message=>new Promise(resolve=>{
     const id='quick-backup-password',input=h('input',{id,type:'password',autocomplete:'off',enterkeyhint:'go',required:true});
     const close=h('button',{type:'button',class:'iconbtn quick-backup-close','aria-label':'Fechar janela de senha',title:'Fechar',onclick:()=>dialog.close()},icon('close',20));
-    const dialog=h('dialog',{class:'quick-backup-password','aria-label':'Senha do Backup Rápido'},h('div',{class:'quick-backup-heading'},h('h2',{},'Backup Rápido'),close),h('p',{class:'muted'},message),fld(h,id,'Senha do backup',input),h('p',{class:'muted small'},'Pressione Enter para continuar ou feche no X para cancelar.'));
+    const submit=h('button',{type:'button',class:'primary quick-backup-submit',disabled:true,onclick:()=>{if(input.value){dialog.returnValue='submit';dialog.close()}}},'Continuar');
+    const dialog=h('dialog',{class:'quick-backup-password','aria-label':'Senha do Backup Rápido'},h('div',{class:'quick-backup-heading'},h('h2',{},'Backup Rápido'),close),h('p',{class:'muted'},message),fld(h,id,'Senha do backup',input),submit);
+    input.addEventListener('input',()=>{submit.disabled=!input.value});
     input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();if(input.value){dialog.returnValue='submit';dialog.close()}}});
     dialog.addEventListener('close',()=>{const value=dialog.returnValue==='submit'?input.value:null;input.value='';dialog.remove();resolve(value)},{once:true});
     document.body.append(dialog);dialog.showModal();input.focus();
