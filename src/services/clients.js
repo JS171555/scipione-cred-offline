@@ -3,7 +3,7 @@ import{uid,list,one,enc,blobOp,blobBytes,hist}from'./records.js';
 import{normalizePhotoPosition}from'../domain/photo-position.js';
 export{blobBytes};
 export const CATS=['Identificação','Comprovante de endereço','Comprovante de transferência','Outro'];
-const LABEL={type:'Tipo',name:'Nome',doc:'CPF/CNPJ',birth:'Data de nascimento',gender:'Gênero',rg:'RG',phone:'Telefone',mobile:'Celular',email:'E-mail',cep:'CEP',street:'Rua',number:'Número',complement:'Complemento',district:'Bairro',city:'Cidade',state:'Estado',address:'Endereço'};
+const LABEL={type:'Tipo',name:'Nome',doc:'CPF/CNPJ',birth:'Data de nascimento',gender:'Gênero',rg:'RG',phone:'Telefone',mobile:'Celular',email:'Parentes',cep:'CEP',street:'Rua',number:'Número',complement:'Complemento',district:'Bairro',city:'Cidade',state:'Estado',address:'Endereço'};
 export const listClients=()=>list('clients'),getClient=id=>one('clients',id);
 export function validate(d,old,all){
   const e={},pj=d.type==='PJ';
@@ -11,7 +11,6 @@ export function validate(d,old,all){
   if(!(pj?V.validCNPJ:V.validCPF)(d.doc))e.doc=pj?'CNPJ inválido.':'CPF inválido.';
   else{const x=all.find(c=>c.id!==old?.id&&V.digits(c.doc)===V.digits(d.doc));if(x)e.doc=`Já cadastrado para ${x.name}.`}
   for(const k of['phone','mobile']){const n=V.digits(d[k]).length;if(d[k]&&(n<10||n>11))e[k]='Informe DDD e número.'}
-  if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))e.email='E-mail inválido.';
   return e}
 // photo: undefined | {file} | {remove:true}
 export async function saveClient(d,old,photo){
