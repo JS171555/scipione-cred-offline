@@ -44,7 +44,7 @@ export async function uploadQuickBackup(password){
   while(offset<bytes.byteLength){
     const chunk=bytes.subarray(offset,Math.min(offset+chunkSize,bytes.byteLength));
     try{
-      response=await fetch(uploadUrl,{method:'PATCH',headers:{'Tus-Resumable':'1.0.0','Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream'},body:chunk,cache:'no-store',credentials:'omit',mode:'cors'});
+      response=await fetch(uploadUrl,{method:'PATCH',headers:{'Tus-Resumable':'1.0.0','Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream','x-signature':grant.token},body:chunk,cache:'no-store',credentials:'omit',mode:'cors'});
     }catch{throw new Error('A conexão foi interrompida durante o envio ao Supabase. Toque em Backup para tentar novamente.');}
     if(!response.ok)throw new Error(response.status===413?'O backup excede o limite de tamanho do bucket Supabase. Aumente o limite do bucket e tente novamente.':'O Supabase Storage interrompeu o envio. Toque em Backup para tentar novamente.');
     const next=Number(response.headers.get('Upload-Offset'));
