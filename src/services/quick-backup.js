@@ -6,7 +6,7 @@ const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 const requireOnline=()=>{if(globalThis.navigator?.onLine===false)throw new Error('O Backup Rápido precisa de conexão com a internet. Seus backups locais continuam disponíveis offline.')};
 
 export async function quickBackupNamespace(password){
-  if(typeof password!=='string'||password.length<12)throw new Error('Use uma senha forte com pelo menos 12 caracteres para o Backup Rápido.');
+  if(typeof password!=='string'||password.length<8)throw new Error('Informe uma senha com pelo menos 8 caracteres para o Backup Rápido.');
   const material=await crypto.subtle.importKey('raw',te.encode(password),'PBKDF2',false,['deriveBits']);
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:NAMESPACE_SALT,iterations:KDF_ITERATIONS},material,256);
   return hex(new Uint8Array(bits));

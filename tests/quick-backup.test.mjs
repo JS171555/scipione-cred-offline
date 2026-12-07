@@ -10,7 +10,8 @@ const first=await quickBackupNamespace('uma senha muito forte e única 2026');
 assert.equal(first.length,64);assert.match(first,/^[a-f0-9]{64}$/);
 assert.equal(await quickBackupNamespace('uma senha muito forte e única 2026'),first);
 assert.notEqual(await quickBackupNamespace('outra senha muito forte e única 2026'),first);
-await assert.rejects(quickBackupNamespace('curta'),/12 caracteres/);
+await assert.rejects(quickBackupNamespace('1234567'),/8 caracteres/);
+assert.match(await quickBackupNamespace('abcdefgh'),/^[a-f0-9]{64}$/);
 
 const oldEnv={SUPABASE_URL:process.env.SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY:process.env.SUPABASE_SERVICE_ROLE_KEY,SUPABASE_BACKUP_BUCKET:process.env.SUPABASE_BACKUP_BUCKET};
 const oldFetch=globalThis.fetch;

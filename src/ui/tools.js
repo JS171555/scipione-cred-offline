@@ -270,7 +270,7 @@ export function backupView(X){
   });
   const quickErr=h('p',{class:'error',role:'alert'}),quickOk=h('p',{class:'info',role:'status'});
   const quickBackup=h('button',{class:'primary',type:'button',onclick:async()=>{
-    quickErr.textContent=quickOk.textContent='';let password=await askQuickPassword('Use uma senha exclusiva e forte, com pelo menos 12 caracteres. Ela criptografa o ZIP e localiza seu backup.');
+    quickErr.textContent=quickOk.textContent='';let password=await askQuickPassword('Escolha uma senha de sua preferência com pelo menos 8 caracteres. Não há exigência de tipos específicos de caracteres. Ela criptografa o ZIP e localiza seu backup.');
     if(password===null)return;
     quickBackup.disabled=true;quickOk.textContent='Gerando e enviando o ZIP criptografado…';
     try{const result=await QB.uploadQuickBackup(password);quickOk.textContent=`Backup Rápido criptografado enviado ao Supabase (${(result.bytes/1024/1024).toFixed(2)} MB).`;}
