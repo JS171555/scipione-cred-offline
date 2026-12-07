@@ -82,7 +82,7 @@ export async function issueQuickBackupUrl(req,res,operation){
       const signedUrl=absoluteSignedUrl(base,data.url||data.signedUrl,'upload');
       const token=new URL(signedUrl).searchParams.get('token');
       if(!token)throw fail(502,'O Supabase não retornou o token temporário de envio.');
-      return send(res,200,{ok:true,token,endpoint:`${storageBase}/storage/v1/upload/resumable`,bucket,path});
+      return send(res,200,{ok:true,token,endpoint:`${storageBase}/storage/v1/upload/resumable/sign`,bucket,path});
     }
     if(operation==='download'){
       const data=await storageRequest(base,key,`/object/sign/${encoded}`,'POST',{expiresIn:120});

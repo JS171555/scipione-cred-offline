@@ -39,7 +39,7 @@ export async function uploadQuickBackup(password){
   }catch(error){throw new Error(error.message||'Não foi possível iniciar o envio ao Supabase Storage. Confira a conexão e os limites do bucket.');}
   if(!location)throw new Error('O Supabase Storage não retornou a sessão de envio TUS.');
   const endpoint=new URL(grant.endpoint),uploadUrl=new URL(location,endpoint);
-  if(uploadUrl.origin!==endpoint.origin||!uploadUrl.pathname.startsWith('/storage/v1/upload/resumable/'))throw new Error('O Supabase retornou um endereço de envio inesperado.');
+  if(uploadUrl.origin!==endpoint.origin||!uploadUrl.pathname.startsWith('/storage/v1/upload/resumable/sign/'))throw new Error('O Supabase retornou um endereço de envio inesperado.');
   const chunkSize=6*1024*1024;let offset=0;
   while(offset<bytes.byteLength){
     const chunk=bytes.subarray(offset,Math.min(offset+chunkSize,bytes.byteLength));

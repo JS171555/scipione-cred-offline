@@ -25,7 +25,7 @@ try{
   };
   const out=response();await issueQuickBackupUrl(request({namespace}),out,'upload');
   assert.equal(out.statusCode,200);const upload=JSON.parse(out.body);
-  assert.equal(upload.ok,true);assert.equal(upload.token,'signed-upload-token');assert.equal(upload.endpoint,'https://projectref.storage.supabase.co/storage/v1/upload/resumable');
+  assert.equal(upload.ok,true);assert.equal(upload.token,'signed-upload-token');assert.equal(upload.endpoint,'https://projectref.storage.supabase.co/storage/v1/upload/resumable/sign');
   assert(!out.body.includes(serviceKey));assert.equal(called,1);
 
   globalThis.fetch=async(url,options)=>{
